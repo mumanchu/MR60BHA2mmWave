@@ -1,1 +1,112 @@
+///////////////////////////////////////////////////////////////////////////////
+// Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.29
+// If you re-use this software, please include the above copyright notice
+// Released under the terms of the BSD-3-Clause License
+// For details, see https://github.com/mumanchu/MR60BHA2mmWave
+
+#include <Wire.h>
+
+// Standard definitions, there is no need for uint16_t etcetera
+typedef unsigned int uint;		// 16 or 32 bits, code should work for both
+typedef unsigned long ulong;	// always 32 bits
+typedef unsigned short ushort;	// always 16 bits
+
+// Patch out to remove debug trace output 
+#define DEBUG
+
+// Serial port used for MR60BHA1mmWave debug output (derived from Stream)
+// the data sent to this port should be displayed on the Serial Monitor
+#define SERIAL_MONITOR Serial
+
+// Serial port for the HLK-LD6002 mmWave sensor
+HardwareSerial mmWaveSerial(0);
+
+#include "MR60BHA2mmWave.h"
+MR60BHA2mmWave mmWave;
+
+#include "BH1750LightSensor.h"
+BH1750LightSensor bh1750;
+
+
+// Get ready...
+void setup() 
+{
+	// serial port for the Serial Monitor, USB CDC
+	Serial.begin(115200);
+	delay(1000);
+	Serial.println("MR60BHA2 Started...\r\n");
+	Serial.flush();
+
+	// HLK-LD6002 mmWave sensor
+	mmWaveSerial.begin(115200);
+
+	if (!mmWave.begin(&mmWaveSerial)) {
+		Serial.println("mmWave.begin() failed");
+		Serial.flush();
+		while (1);
+	}
+
+	// BH1750 temperature sensor
+	Wire.begin();
+	Wire.setClock(400000);
+	Wire.setTimeout(100);
+
+	if (!bh1750.begin(&Wire, 0x23)) {
+		Serial.println("bh1750.begin(0 failed");
+		Serial.flush();
+		while (1);
+	}
+
+	// start first temperature measurement
+	bh1750.setMeasurementTime(31);
+	bh1750.startMeasurement();
+
+	// ask the mmWave sensor to send its firmware information
+	// the response is processed by mmWave.receiveMessage()
+	// which puts the data into mmWave.properties
+	mmWave.requestFirmwareStatus();
+}
+
+// Go!
+void loop() 
+{
+	// simple scheduler
+	ulong t = millis();
+	static ulong t1 = 0;
+	if (t - t1 >= 100) {
+		t1 = t;
+
+		// if temperature measurement is ready, 
+		// read it and start the next measurement
+		if (bh1750.isReady()) {
+			uint lux;
+			bh1750.readLux(&lux);
+
+			Serial.print("lux = ");
+			Serial.println(lux);
+			Serial.flush();
+
+			bh1750.startMeasurement();
+
+			// color sequence the led
+			// there is no need for a library, the ESP32 contains a Remote 
+			// Control Transmitter (RMT) which is used by the built-in ESP32
+			// method 'rgbLedWrite()'
+			// see https://github.com/mumanchu/SerialRGBLed
+			// note: the rgb led affects the lux reading!
+			static ulong rgb = 0x0000000f;		// 0x0f is not too bright
+			rgbLedWrite(D1, rgb >> 24, rgb >> 8, rgb);
+			rgb <<= 8;
+			if (rgb == 0)
+				rgb = 0x0000000f;
+		}
+	}
+
+	// poll the mmWave sensor for messages
+	// received messages are processed and the 'mmWave.properties' 
+	// structure is updated with the latest values
+	mmWave.receiveMessage();
+}
+
 
