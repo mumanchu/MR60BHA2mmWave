@@ -221,7 +221,7 @@ TODO
 ## References
 
 **HLK-LD6002 Tiny Frame Protocol** \
-This is reproduced here in case Hi-Link moves (or removes) the document. \ 
+This is reproduced here in case Hi-Link moves (or removes) the document. \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
 **Seeed Studio Library for the MR60BHA2** \
