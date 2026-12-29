@@ -3,7 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Arduino-style class for Seeed Studio MR60BHA2 60GHz mmWave Sensor Kit
 // Supports the HLK-LD6002 UART Protocol
-// Copyright (C) https://muman.ch + https://github/numanchu, 2026.12.28
+// Copyright (C) https://muman.ch + https://github/numanchu, 2026.12.29
 // If you reuse this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
 
@@ -45,8 +45,7 @@ public:
 	#pragma pack(1)
 
 	// Target and point cloud data
-	struct TargetData
-	{
+	struct TargetData {
 		float x;		// metres
 		float y;		// metres
 		//float z;		// metres, z is not implemented
@@ -58,11 +57,12 @@ public:
 	// This structure holds all the data from the polled messages
 	struct MR60BHA2Properties
 	{
-		// Millisecond timestamp of last message received
+		// Microsecond timestamp of last message received
 		ulong lastMsgTimestamp;
-
 		// Frame sequence number of last message received
 		uint lastFrameCount;
+		// Number of lost frames, from frame count
+		ulong lostFrames;
 
 		// Target Object Data 0x0A04
 		bool gotTargetData;
@@ -126,14 +126,14 @@ public:
 protected:
 	Stream* stream;
 
-	// For receiveMessages()
-	int rxIndex;
+	// For receiveMessage()
+	uint rxIndex;
 	byte rxMsg[64];
-	int rxChecksum;
-	int rxFrameCount;
-	int rxDataLength;
-	int rxDataType;
-	int lastFrameCount;
+	uint rxChecksum;
+	uint rxFrameCount;
+	uint rxDataLength;
+	uint rxDataType;
+	uint lastFrameCount;
 
 	bool processByte(byte b);
 	bool processMessage();
@@ -188,25 +188,31 @@ Message Frame
 */
 bool MR60BHA2mmWave::processByte(byte b)
 {
-	#ifdef DEBUG
-	// display the received characters
-	if (rxIndex == 0 && b == 1) {
-		MR60BHA2_PRINTLN();
-		MR60BHA2_PRINTLN(millis());
-	}
+	//#ifdef DEBUG
+	//// display the received characters
+	//if (rxIndex == 0 && b == 1) {
+	//	MR60BHA2_PRINTLN();
+	//	MR60BHA2_PRINTLN(micros());
+	//}
 	char buf[8];
-	sprintf(buf, "%02X ", b);
-	MR60BHA2_PRINT(buf);
-	#endif
+	//sprintf(buf, "%02X ", b);
+	//MR60BHA2_PRINT(buf);
+	//#endif
 
 	// wait for start-of-frame (SOF) character
 	if (rxIndex == 0) {
 		if (b != 0x01) {
-			MR60BHA2_PRINTLN(millis());
+			//MR60BHA2_PRINTLN(micros());
+
+			sprintf(buf, "%02X", b);
+			MR60BHA2_PRINTLN(buf);
+
+
 			return false;
 		}
 		// timestamp is for start of message
-		properties.lastMsgTimestamp = millis();
+		properties.lastMsgTimestamp = micros();
+//MR60BHA2_PRINTLN(properties.lastMsgTimestamp);
 		rxChecksum = 0;
 	}
 
@@ -224,12 +230,14 @@ bool MR60BHA2mmWave::processByte(byte b)
 		return false;
 	}
 	if (rxIndex == 8) {
+
 		// header received
 		if ((byte)(~rxChecksum) != b) {
 			MR60BHA2_PRINTLN("bad header checksum");
 			rxIndex = 0;
 			return false;
 		}
+
 		// get header data
 		rxFrameCount = (rxMsg[1] << 8) + rxMsg[2];
 		rxDataLength = (rxMsg[3] << 8) + rxMsg[4];
@@ -245,11 +253,19 @@ bool MR60BHA2mmWave::processByte(byte b)
 
 	// receiving the data
 	if (rxIndex == rxDataLength + 9) {
+
 		// full message received
 		if ((byte)(~rxChecksum) != b) {
 			MR60BHA2_PRINTLN("bad data checksum");
 			rxIndex = 0;
 			return false;
+		}
+		
+		// check for lost frames
+		ulong df = rxFrameCount - properties.lastFrameCount - 1;
+		if (df != 0 && properties.lastFrameCount != 0) {
+			properties.lostFrames += df;
+			MR60BHA2_PRINTLN("lost frames");
 		}
 		properties.lastFrameCount = rxFrameCount;
 		rxIndex = 0;		// reset for the next message
@@ -259,53 +275,20 @@ bool MR60BHA2mmWave::processByte(byte b)
 	return false;			// false = message not received yet
 }
 
-
-/*
-TODO missing messages
-
-13407
-01 27 17 00 04 0A 15 D5 00 00 B2 42 0F
-dataType = 0A15
-
-13416
-01 -27 18- 00 17 01 00 D7 68 65 61 72 74 20 72 61 74 65 20 3D 20 38 39 2E 30 30 30 30 30 30 20 85
-dataType = 0100
-heart rate = 89.000000
-
-14 13442	<- nothing received for 26ms  13442-13416 = 26
-E3 13443
-00 13444
-00 13445
-00 13446
-40 13448
-BF 13448
-
-13449   <- 2718..2721 = 8 messages missed
-01 -27 21- 00 17 01 00 EE 62 72 65 61 74 68 20 72 61 74 65 20 3D 20 32 2E 30 30 30 30 30 30 20 D4
-dataType = 0100
-breath rate = 2.000000
-
-13476
-01 27 22 00 0C 0A 13 EE 00 C0 9A BC 5C 5E 70 3C 8E D8 18 BE A7
-dataType = 0A13
-*/
-
-
 // Process the received message in rxMsg and update the 'properties' structure
 bool MR60BHA2mmWave::processMessage()
 {
 	byte* data = rxMsg + 8;
 
-	#ifdef DEBUG
-	SERIAL_MONITOR.printf("\n\rdataType = %04X\n\r", rxDataType);
-	SERIAL_MONITOR.flush();
-	#endif
+	//#ifdef DEBUG
+	//SERIAL_MONITOR.printf("\n\rdataType = %04X\n\r", rxDataType);
+	//SERIAL_MONITOR.flush();
+	//#endif
 
 	switch (rxDataType) {
 	case 0x0100:			// "breath rate = n.000000"  "heart rate = n.000000"
-		//TODO?
-		data[rxDataLength] = 0x00;		// terminate the string
-		MR60BHA2_PRINTLN((char*)data);
+		data[rxDataLength] = '\0';	// terminate the string
+		//MR60BHA2_PRINTLN((char*)data);
 		break;
 
 	case 0x0A04:			// Report Human Target Position
@@ -358,7 +341,7 @@ bool MR60BHA2mmWave::processMessage()
 		properties.presenceDetected = *data != 0;
 		properties.gotPresenceDetected = true;
 		#ifdef DEBUG
-		SERIAL_MONITOR.printf("presenceDetected = %u\n\r", properties.presenceDetected);
+		//SERIAL_MONITOR.printf("presenceDetected = %u\n\r", properties.presenceDetected);
 		#endif
 		break;
 
@@ -416,19 +399,19 @@ bool MR60BHA2mmWave::getTargetData(TargetData* targetData, uint count)
 bool MR60BHA2mmWave::sendMessage(int type, const byte* data, int len)
 {
 	#ifdef DEBUG
-	SERIAL_MONITOR.printf("\n\r>>> %04X ", type);
-	if (len == 1)
-		SERIAL_MONITOR.printf("%02X", *data);
+	SERIAL_MONITOR.printf("\n\r>>> %04X\n\r", type);
+	//if (len == 1)
+	//	SERIAL_MONITOR.printf("%02X", *data);
 	SERIAL_MONITOR.flush();
 	#endif
 	
-	// id increments for each message, rolls over at 0xFFFF
-	static unsigned short id = 0x0000;
+	// frame counter increments for each message, rolls over at 0xFFFF
+	static unsigned short fctr = 0x0000;
 
 	byte header[8] = {
 		0x01,
-		(byte)(id >> 8), (byte)id,
-		(byte)(len >> 8), (byte)len,
+		(byte)(fctr >> 8), (byte)fctr,
+		(byte)(len >> 8),  (byte)len,
 		(byte)(type >> 8), (byte)type,
 		0x00 
 	};
@@ -440,7 +423,7 @@ bool MR60BHA2mmWave::sendMessage(int type, const byte* data, int len)
 		stream->write(data, len);
 		stream->write(dataCsum);
 	}
-	++id;
+	++fctr;
 	return true;
 }
 
