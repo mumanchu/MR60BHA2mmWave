@@ -6,7 +6,7 @@ _** WORK IN PROGRESS ** Subject to change without noticing_
 
 The MR60BHA2 is a boxed sensor module containing an HLK-LD6002 60GHz mmWave sensor with an ADT6101P mmWave processor, a WS2812 RGB LED, a BH1750 ambient light sensor and a XIAO ESP32-C6 processor.
 
-This is an alternative library to the Seeed Studio library. It contains code for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
+This is an alternative library to the Seeed Studio library. It contains a class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
 
 This code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
 
@@ -21,14 +21,18 @@ WiFi and Bluetooth communications ~~will be~~ may be added soon.
 Full details of the kit can be found in the Seeed Studio Wiki: \
 https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit
 
+TODO pictures
 
 <img height="300" alt="Seeed Studio MR60BHA2" src="images/mr60bha2.jpg" />
 
+My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to do a firmware update.
 
-My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to do a firwamre update.
+TODO more details here
 
 
 ## Class Reference
+
+TODO 
 
 ```cpp
 class MR60BHA2mmWave
@@ -119,6 +123,8 @@ public:
 };
 ```
 
+TODO 
+
 ```cpp
 class BH1750LightSensor
 {
@@ -151,6 +157,18 @@ public:
 
 The example sketch outputs logging data via the XIAO's USB serial port, so you will need to open the sensor case to access the XIAO's USB-C connector. It's easy to open without a tool, just pull the two halves apart by hand.
 
+TODO
+
+
+## Windows Application
+
+There's a nice-looking Windows application for testing the mmWave sensor, which uses a "pass through" (gateway) program in the XIAO. This receives characters from the Windows application and sends them to the ADT6161P, and receives characters from the ADT6161P and sends them to the Windows application.
+
+The Windows application implements the Tiny Frame protocol, so it basically contains the same code as the MR60BHA2 library.
+
+
+TODO
+
 
 ## Communications Bug?
 
@@ -162,7 +180,7 @@ You can see this in the log below, from the example sketch. The "breath rate = 8
 
 I'm pretty sure this is not a problem with this library's XIAO receiver code. It seems to be a problem with the firmware in the ADT6101P processor which is sending the messages. (Maybe the float-to-text conversion has a buffer overflow?)
 
-The _mumanchu_ library uses a state machine to receive messages, so it recovers. The Seeed Studio library does not notice it because it's looking for a start-of-frame character and bytes outside a frame are ignored.
+The _mumanchu_ library uses a state machine to receive messages, so it recovers. The Seeed Studio library does not notice it because it's looking for the start-of-frame character and bytes outside a frame are ignored.
 
 ```
 14534ms
