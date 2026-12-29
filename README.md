@@ -59,7 +59,7 @@ public:
         // Millisecond timestamp of last message received
         ulong lastMsgTimestamp;
 
-        // Frame sequence number of last message received
+        // Sequence number of last message received
         uint lastFrameCount;
 
         // Target Object Data 0x0A04
@@ -168,7 +168,7 @@ The Windows application implements the Tiny Frame protocol, so it basically cont
 
 
 TODO
-
+<!--
 
 ## Communications Bug?
 
@@ -206,6 +206,8 @@ BE 14589ms
 01 29 3D 00 04 0A 14 F0 00 00 A8 41 16 
 dataType = 0A14
 ```
+
+-->
 
 
 ## Advantages of This Library
