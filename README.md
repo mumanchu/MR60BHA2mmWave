@@ -162,7 +162,7 @@ You can see this in the log below, from the example sketch. The "breath rate = 8
 
 I'm pretty sure this is not a problem with this library's XIAO receiver code. It seems to be a problem with the firmware in the ADT6101P processor which is sending the messages. (Maybe the float-to-text conversion has a buffer overflow?)
 
-The _mumanchu_ library uses a state machine to receive messages, so it recovers. The Seeed Studio library does not notice it either because it's looking for a the start-of-frame character, and bytes outside a frame are ignored.
+The _mumanchu_ library uses a state machine to receive messages, so it recovers. The Seeed Studio library does not notice it because it's looking for a start-of-frame character and bytes outside a frame are ignored.
 
 ```
 14534ms
