@@ -61,7 +61,7 @@ public:
 		// Millisecond timestamp of last message received
 		ulong lastMsgTimestamp;
 
-		// Sequence number of last message received
+		// Frame sequence number of last message received
 		uint lastFrameCount;
 
 		// Target Object Data 0x0A04

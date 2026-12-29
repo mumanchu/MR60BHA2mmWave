@@ -32,14 +32,14 @@ class BH1750LightSensor
 public:
 	// enums for startMeasurement(MODE mode, RESOLUTION resolution)
 	// saves defining the usual CONTINUOUS_H_RESOLUTION_MODE etc.
-	enum MODE {
-		CONTINUOUS = 0x10,
-		ONE_TIME = 0x20
+	enum BH1750Mode {
+		Continuous = 0x10,
+		OneTime = 0x20
 	};
-	enum RESOLUTION {
-		HMODE = 0x00,	// H_RESOLUTION_MODE   1 lux 120ms
-		HMODE2 = 0x01,	// H_RESOLUTION_MODE2  0.5 lux 120ms (when under 10 lux)
-		LMODE = 0x03	// L_RESOLUTION_MODE   4 lux 16ms
+	enum BH1750Resolution {
+		HMode = 0x00,	// H_RESOLUTION_MODE   1 lux 120ms
+		HMode2 = 0x01,	// H_RESOLUTION_MODE2  0.5 lux 120ms (when under 10 lux)
+		LMode = 0x03	// L_RESOLUTION_MODE   4 lux 16ms
 	};
 
 	bool begin(TwoWire* wire, int i2cAddress);
@@ -47,7 +47,7 @@ public:
 	bool powerOn();
 	bool powerOff();
 	bool setMeasurementTime(uint mt);
-	bool startMeasurement(MODE mode = ONE_TIME, RESOLUTION resolution = HMODE);
+	bool startMeasurement(BH1750Mode mode = OneTime, BH1750Resolution resolution = HMode);
 	bool isReady();
 	bool readLux(uint* lux);
 	bool getConversionTimes(ulong* msHMODE, ulong* msLMODE);
@@ -58,7 +58,7 @@ protected:
 	ulong startTime;
 	uint conversionTime;
 	uint mtReg;
-	RESOLUTION res;
+	BH1750Resolution res;
 
 	bool getTime(ulong* t);
 	bool writeByte(byte b);
@@ -74,7 +74,7 @@ bool BH1750LightSensor::begin(TwoWire* twoWire, int i2cAddress)
 	mtReg = 69;
 	startTime = 0;
 	conversionTime = 0;
-	res = HMODE;
+	res = HMode;
 	if (!powerOn())
 		return false;
 	return resetDataRegister();
@@ -119,13 +119,13 @@ bool BH1750LightSensor::setMeasurementTime(uint mt)
 // the chip powers off after a ONE_TIME conversion
 // CONTINUOUS conversions continue indefinitely
 // resolution = HMODE | HMODE2 | LMODE
-bool BH1750LightSensor::startMeasurement(MODE mode, RESOLUTION resolution)
+bool BH1750LightSensor::startMeasurement(BH1750Mode mode, BH1750Resolution resolution)
 {
 	res = resolution;
 
 	// set conversion time according to resolution and measurement time
 	// use default worst-case conversion time according to resolution
-	uint ms = resolution == RESOLUTION::LMODE ? 24 : 180;
+	uint ms = resolution == BH1750Resolution::LMode ? 24 : 180;
 	conversionTime = (ms * mtReg) / 69;
 	startTime = millis();
 
@@ -157,7 +157,7 @@ bool BH1750LightSensor::readLux(uint* lux)
 	float luxf = ((float)w / 1.2f);
 	if (mtReg != 69 && mtReg != 0)
 		luxf *= 69.0f / mtReg;
-	if (res == HMODE2)
+	if (res == HMode2)
 		luxf /= 2.0f;
 	Serial.printf("%.04f\n\r", luxf);
 	#endif
@@ -170,7 +170,7 @@ bool BH1750LightSensor::readLux(uint* lux)
 		ulong mt = (69 * 1000) / mtReg;
 		ilux = ((ilux * mt) + 499) / 1000;
 	}
-	if (res == HMODE2)
+	if (res == HMode2)
 		ilux >>= 1;		// divide by 2  <<< max lux is 32767?
 
 	*lux = ilux;
@@ -192,12 +192,12 @@ bool BH1750LightSensor::getConversionTimes(ulong* msHMODE, ulong* msLMODE)
 {
 	powerOn();
 	resetDataRegister();
-	startMeasurement(MODE::ONE_TIME, RESOLUTION::HMODE);
+	startMeasurement(BH1750Mode::OneTime, BH1750Resolution::HMode);
 	if (!getTime(msHMODE))
 		return false;
 	powerOn();
 	resetDataRegister();
-	startMeasurement(MODE::ONE_TIME, RESOLUTION::LMODE);
+	startMeasurement(BH1750Mode::OneTime, BH1750Resolution::LMode);
 	if (!getTime(msLMODE))
 		return false;
 	return true;
