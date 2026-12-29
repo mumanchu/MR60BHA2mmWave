@@ -35,32 +35,30 @@ void setup()
 	// serial port for the Serial Monitor, USB CDC
 	Serial.begin(115200);
 	delay(1000);
-	Serial.println("MR60BHA2 Started...\r\n");
+	Serial.println("\r\nMR60BHA2 Started...\r\n");
 	Serial.flush();
+
+	// BH1750 ambient light sensor
+	Wire.begin();
+	Wire.setClock(400000);
+	Wire.setTimeout(100);
+	if (!bh1750.begin(&Wire, 0x23)) {
+		Serial.println("bh1750.begin() failed");
+		Serial.flush();
+		while (1);
+	}
+
+	// start first ambient light (lux) measurement
+	bh1750.setMeasurementTime(31);
+	bh1750.startMeasurement();
 
 	// HLK-LD6002 mmWave sensor
 	mmWaveSerial.begin(115200);
-
 	if (!mmWave.begin(&mmWaveSerial)) {
 		Serial.println("mmWave.begin() failed");
 		Serial.flush();
 		while (1);
 	}
-
-	// BH1750 temperature sensor
-	Wire.begin();
-	Wire.setClock(400000);
-	Wire.setTimeout(100);
-
-	if (!bh1750.begin(&Wire, 0x23)) {
-		Serial.println("bh1750.begin(0 failed");
-		Serial.flush();
-		while (1);
-	}
-
-	// start first temperature measurement
-	bh1750.setMeasurementTime(31);
-	bh1750.startMeasurement();
 
 	// ask the mmWave sensor to send its firmware information
 	// the response is processed by mmWave.receiveMessage()
@@ -71,13 +69,32 @@ void setup()
 // Go!
 void loop() 
 {
-	// simple scheduler
 	ulong t = millis();
+
+	// color sequence the RGD LED every 200ms
 	static ulong t1 = 0;
-	if (t - t1 >= 100) {
+	if (t - t1 >= 200) {
 		t1 = t;
 
-		// if temperature measurement is ready, 
+		// color sequence the rgb led
+		// there is no need for an RGB LED  library, the ESP32 contains a 
+		// 'Remote Control Transmitter' (RMT) which is used by the built-in 
+		// ESP32 method 'rgbLedWrite()'
+		// see https://github.com/mumanchu/SerialRGBLed
+		// note: the rgb led affects the lux readings if light is reflected
+		static ulong rgb = 0x0000000f;		// 0x0f is not too bright
+		rgbLedWrite(D1, rgb >> 24, rgb >> 8, rgb);
+		rgb <<= 8;
+		if (rgb == 0)
+			rgb = 0x0000000f;
+	}
+
+	// read the lux value every two seconds
+	static ulong t2 = 0;
+	if (t - t2 >= 2000) {
+		t2 = t;
+
+		// if lux measurement is ready, 
 		// read it and start the next measurement
 		if (bh1750.isReady()) {
 			uint lux;
@@ -88,23 +105,19 @@ void loop()
 			Serial.flush();
 
 			bh1750.startMeasurement();
-
-			// color sequence the led
-			// there is no need for a library, the ESP32 contains a Remote 
-			// Control Transmitter (RMT) which is used by the built-in ESP32
-			// method 'rgbLedWrite()'
-			// see https://github.com/mumanchu/SerialRGBLed
-			// note: the rgb led affects the lux reading!
-			static ulong rgb = 0x0000000f;		// 0x0f is not too bright
-			rgbLedWrite(D1, rgb >> 24, rgb >> 8, rgb);
-			rgb <<= 8;
-			if (rgb == 0)
-				rgb = 0x0000000f;
 		}
 	}
 
-	// poll the mmWave sensor for messages
+	// continuously poll the mmWave sensor for messages
 	// received messages are processed and the 'mmWave.properties' 
 	// structure is updated with the latest values
-	mmWave.receiveMessage();
+	if (mmWave.receiveMessage()) {
+
+		// message received
+		//TODO do something with new or changed data
+		//TODO use the 'bool gotXXX' values to find out what message was received
+		//TODO set to 'false' when processed
+	}
+
 }
+
