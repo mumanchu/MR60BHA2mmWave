@@ -108,5 +108,3 @@ void loop()
 	// structure is updated with the latest values
 	mmWave.receiveMessage();
 }
-
-
