@@ -164,11 +164,11 @@ The example sketch outputs logging data via the XIAO's USB serial port, so you w
 
 TODO
 
-# Handling property changes
+### Handling property changes
 
 TODO
 
-# Checking for lost frames and sensor offline
+### Checking for lost frames and sensor offline
 
 TODO
 
@@ -215,7 +215,7 @@ https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
 
 | Date       | Version  | Notes      |
 |:---------- |:---------| :--------- |
-| 2026.12.30 | 0.0.0    | Preliminary, testing in progress... |
+| 2026.12.29 | 0.0.0    | Preliminary, testing in progress... |
 
 
 <br/>
