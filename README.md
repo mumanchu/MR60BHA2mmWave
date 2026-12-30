@@ -11,10 +11,10 @@ This is an alternative library to the Seeed Studio library. It contains a class 
 
 This code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
 
-The serial protocol is called "Tiny Frame". This is not fully described in the document provided on the Seeed Studio Wiki. So here is a link to the full protocol document from Hi-Link: \
+The HLK-LD6002 serial protocol is called "Tiny Frame". The messages are not fully described in the document provided on the Seeed Studio Wiki. So here is a link to the full protocol document from Hi-Link: \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
-The example sketch outputs logging data via the XIAO's USB serial port, so you will need to open the sensor case to access the XIAO's USB-C connector. The USB-C connector you can see when the case is closed is only to supply the 5V power for the module.
+The example sketch outputs Serial Monitor messages via the XIAO's USB CDC serial port, so you will need to open the sensor case to access the XIAO's USB-C connector. The USB-C connector you can see when the case is closed is only to supply the 5V power for the module.
 
 WiFi and Bluetooth communications ~~will be~~ may be added soon.
 
@@ -25,13 +25,9 @@ TODO pictures
 
 <img height="300" alt="Seeed Studio MR60BHA2" src="images/mr60bha2.jpg" />
 
-My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to do a firmware update.
+My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to update the firmware.
 
 TODO more details here
-
-
-
-TODO messages are sent very fast, easy to miss them, see `properties.lostFrames` value
 
 
 
@@ -55,7 +51,7 @@ public:
         long dopIdx;    // index (doppler index)
         long clusterId; // ?
     };
-    #define MR60BHA2_MAXTARGETS 4 
+    #define MR60BHA2_MAXTARGETS 4    //TODO
 
     // This structure holds all the data from the polled messages
     struct MR60BHA2Properties
@@ -170,7 +166,8 @@ TODO
 
 ### Checking for lost frames and sensor offline
 
-TODO
+
+TODO messages are sent very fast, easy to miss them, see `properties.lostFrames` value
 
 
 
@@ -191,12 +188,12 @@ TODO
 
 ## References
 
-**HLK-LD6002 Tiny Frame Protocol** \
-This is reproduced here in case Hi-Link moves (or removes) the document. \
+**HLK-LD6002 Tiny Frame Protocol V1.3** \
+Reproduced here in case Hi-Link moves (or removes) the document. \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
-**HLK-LD6002 User Manual** \
-TODO put latest user manual on muman.ch/pub
+**HLK-LD6002 User Manual V1.1** \
+https://muman.ch/pub/HLK-LD6002-User-Manual-V1.1.pdf
 
 **Seeed Studio Library for the MR60BHA2** \
 https://github.com/Seeed-Projects/Seeed-mmWave-library
