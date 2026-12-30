@@ -3,7 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Arduino-style class for Seeed Studio MR60BHA2 60GHz mmWave Sensor Kit
 // Supports the HLK-LD6002 UART Protocol
-// Copyright (C) https://muman.ch + https://github/numanchu, 2026.12.29
+// Copyright (C) https://muman.ch + https://github/numanchu, 2026.12.30
 // If you reuse this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
 
@@ -12,8 +12,7 @@ Details on github
 https://github/mumanchu/MR60BHA2mmWave
 
 HLK-LD6002 Data Sheet
-//TODO put on muman.ch
-file:///C:/Users/matth/Downloads/HLK%E2%80%91LD6002%20Respiration%20&%20Heart%E2%80%91Rate%20Detection%20Radar%20Module%20Communication%20Protocol-V1.3.pdf
+https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
 Seeed Studio Wiki
 https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit/
@@ -30,8 +29,8 @@ https://drive.google.com/drive/folders/1oMJYYOvhXx9uJD9SCkCsjMzLqdOg7AqR
 #endif
 
 #ifdef DEBUG
-#define MR60BHA2_PRINT(s) { SERIAL_MONITOR.print(s); SERIAL_MONITOR.flush(); }
-#define MR60BHA2_PRINTLN(s) { SERIAL_MONITOR.println(s); SERIAL_MONITOR.flush(); }
+#define MR60BHA2_PRINT(s)   { SERIAL_MONITOR.print(s); }
+#define MR60BHA2_PRINTLN(s) { SERIAL_MONITOR.println(s); }
 #else 
 #define MR60BHA2_PRINT(s)
 #define MR60BHA2_PRINTLN(s)
@@ -60,9 +59,9 @@ public:
 		// Microsecond timestamp of last message received
 		ulong lastMsgTimestamp;
 		// Frame sequence number of last message received
-		uint lastFrameCount;
+		uint lastFrameId;
 		// Number of lost frames, from frame count
-		ulong lostFrames;
+		ulong lostFrameCounter;
 
 		// Target Object Data 0x0A04
 		bool gotTargetData;
@@ -130,10 +129,10 @@ protected:
 	uint rxIndex;
 	byte rxMsg[64];
 	uint rxChecksum;
-	uint rxFrameCount;
+	uint rxFrameId;
 	uint rxDataLength;
 	uint rxDataType;
-	uint lastFrameCount;
+	uint lastFrameId;
 
 	bool processByte(byte b);
 	bool processMessage();
@@ -150,7 +149,7 @@ bool MR60BHA2mmWave::begin(Stream* stream)
 	// set all properties to 0 or false
 	memset(&properties, 0, sizeof(properties));
 	rxIndex = 0;
-	lastFrameCount = 0;
+	lastFrameId = 0;
 
 	//TODO startup delay?
 	delay(2000);
@@ -163,6 +162,7 @@ bool MR60BHA2mmWave::begin(Stream* stream)
 }
 
 // Poll sensor and receive the next message
+// this typically takes 5..20us (microseconds)
 bool MR60BHA2mmWave::receiveMessage()
 {
 	while (stream->available()) {
@@ -188,31 +188,14 @@ Message Frame
 */
 bool MR60BHA2mmWave::processByte(byte b)
 {
-	//#ifdef DEBUG
-	//// display the received characters
-	//if (rxIndex == 0 && b == 1) {
-	//	MR60BHA2_PRINTLN();
-	//	MR60BHA2_PRINTLN(micros());
-	//}
-	char buf[8];
-	//sprintf(buf, "%02X ", b);
-	//MR60BHA2_PRINT(buf);
-	//#endif
-
 	// wait for start-of-frame (SOF) character
 	if (rxIndex == 0) {
 		if (b != 0x01) {
-			//MR60BHA2_PRINTLN(micros());
-
-			sprintf(buf, "%02X", b);
-			MR60BHA2_PRINTLN(buf);
-
-
+			// byte not in frame
 			return false;
 		}
 		// timestamp is for start of message
 		properties.lastMsgTimestamp = micros();
-//MR60BHA2_PRINTLN(properties.lastMsgTimestamp);
 		rxChecksum = 0;
 	}
 
@@ -237,9 +220,8 @@ bool MR60BHA2mmWave::processByte(byte b)
 			rxIndex = 0;
 			return false;
 		}
-
 		// get header data
-		rxFrameCount = (rxMsg[1] << 8) + rxMsg[2];
+		rxFrameId = (rxMsg[1] << 8) + rxMsg[2];
 		rxDataLength = (rxMsg[3] << 8) + rxMsg[4];
 		if (rxDataLength == 0 || rxDataLength > sizeof(rxMsg) + 9) {
 			MR60BHA2_PRINTLN("invalid rxDataLength");
@@ -260,14 +242,12 @@ bool MR60BHA2mmWave::processByte(byte b)
 			rxIndex = 0;
 			return false;
 		}
-		
 		// check for lost frames
-		ulong df = rxFrameCount - properties.lastFrameCount - 1;
-		if (df != 0 && properties.lastFrameCount != 0) {
-			properties.lostFrames += df;
-			MR60BHA2_PRINTLN("lost frames");
-		}
-		properties.lastFrameCount = rxFrameCount;
+		ulong df = rxFrameId - properties.lastFrameId - 1;
+		if (df != 0 && properties.lastFrameId != 0)
+			properties.lostFrameCounter += df;
+		properties.lastFrameId = rxFrameId;
+
 		rxIndex = 0;		// reset for the next message
 		return true;		// true = valid message received
 	}
@@ -280,15 +260,10 @@ bool MR60BHA2mmWave::processMessage()
 {
 	byte* data = rxMsg + 8;
 
-	//#ifdef DEBUG
-	//SERIAL_MONITOR.printf("\n\rdataType = %04X\n\r", rxDataType);
-	//SERIAL_MONITOR.flush();
-	//#endif
-
 	switch (rxDataType) {
 	case 0x0100:			// "breath rate = n.000000"  "heart rate = n.000000"
-		data[rxDataLength] = '\0';	// terminate the string
-		//MR60BHA2_PRINTLN((char*)data);
+		data[rxDataLength] = '\0';		// terminate the string
+		//TODO use this or ignore it?
 		break;
 
 	case 0x0A04:			// Report Human Target Position
@@ -340,9 +315,6 @@ bool MR60BHA2mmWave::processMessage()
 	case 0x0F09:			// Human Presence Detection
 		properties.presenceDetected = *data != 0;
 		properties.gotPresenceDetected = true;
-		#ifdef DEBUG
-		//SERIAL_MONITOR.printf("presenceDetected = %u\n\r", properties.presenceDetected);
-		#endif
 		break;
 
 	case 0xFFFF:			// Query Firmware Status
@@ -380,17 +352,10 @@ bool MR60BHA2mmWave::getTargetData(TargetData* targetData, uint count)
 		TargetData* pt = targetData + i;
 		pt->x = *(float*)pd;
 		pt->y = *(float*)(pd + 4);
-		// Z is not implemented
-		//pt->z = ??
+		// note: z is not implemented
 		pt->dopIdx = *(long*)(pd + 8);
 		pt->clusterId = *(long*)(pd + 12);
 		pd += 20;
-
-		//#ifdef DEBUG
-		//SERIAL_MONITOR.printf("%i x=%f y=%f ", i, pt->x, pt->y);
-		//SERIAL_MONITOR.printf("dopIdx=%ld clusterId=%ld\n\r", pt->dopIdx, pt->clusterId);
-		//SERIAL_MONITOR.flush();
-		//#endif
 	}
 	return true;
 }
@@ -400,8 +365,6 @@ bool MR60BHA2mmWave::sendMessage(int type, const byte* data, int len)
 {
 	#ifdef DEBUG
 	SERIAL_MONITOR.printf("\n\r>>> %04X\n\r", type);
-	//if (len == 1)
-	//	SERIAL_MONITOR.printf("%02X", *data);
 	SERIAL_MONITOR.flush();
 	#endif
 	
