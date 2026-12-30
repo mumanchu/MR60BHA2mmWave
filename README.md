@@ -195,6 +195,10 @@ https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 **HLK-LD6002 User Manual V1.1** \
 https://muman.ch/pub/HLK-LD6002-User-Manual-V1.1.pdf
 
+**Hi-Link Product Page for HLK-LD6002** \
+with Download Files section \
+https://www.hlktech.net/index.php?id=1180
+
 **Seeed Studio Library for the MR60BHA2** \
 https://github.com/Seeed-Projects/Seeed-mmWave-library
 
@@ -212,7 +216,7 @@ https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
 
 | Date       | Version  | Notes      |
 |:---------- |:---------| :--------- |
-| 2026.12.29 | 0.0.0    | Preliminary, testing in progress... |
+| 2026.12.30 | 0.0.0    | Preliminary, testing in progress... |
 
 
 <br/>
