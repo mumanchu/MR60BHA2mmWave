@@ -1,10 +1,11 @@
 # Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
 
-_** WORK IN PROGRESS ** Subject to change without noticing_
+_** WORK IN PROGRESS ** \
+Subject to change without noticing_
 
 <br/>
 
-The MR60BHA2 is a boxed sensor module containing an HLK-LD6002 60GHz mmWave sensor with an ADT6101P mmWave processor, a WS2812 RGB LED, a BH1750 ambient light sensor and a XIAO ESP32-C6 processor.
+The Seeed Studio MR60BHA2 is a boxed sensor module containing a Hi-Link HLK-LD6002 60GHz mmWave sensor with an Andar ADT6101P co-processor, a WS2812 RGB LED, a BH1750 ambient light sensor and a XIAO ESP32-C6 microcontroller.
 
 This is an alternative library to the Seeed Studio library. It contains a class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
 
@@ -17,7 +18,6 @@ The example sketch outputs logging data via the XIAO's USB serial port, so you w
 
 WiFi and Bluetooth communications ~~will be~~ may be added soon.
 
-
 Full details of the kit can be found in the Seeed Studio Wiki: \
 https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit
 
@@ -28,6 +28,11 @@ TODO pictures
 My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to do a firmware update.
 
 TODO more details here
+
+
+
+TODO messages are sent very fast, easy to miss them, see `properties.lostFrames` value
+
 
 
 ## Class Reference
@@ -43,8 +48,7 @@ public:
     #pragma pack(1)
 
     // Target and point cloud data
-    struct TargetData
-    {
+    struct TargetData {
         float x;        // metres
         float y;        // metres
         //float z;      // metres, z is not implemented
@@ -56,11 +60,12 @@ public:
     // This structure holds all the data from the polled messages
     struct MR60BHA2Properties
     {
-        // Millisecond timestamp of last message received
+        // Microsecond timestamp of last message received
         ulong lastMsgTimestamp;
-
-        // Sequence number of last message received
-        uint lastFrameCount;
+        // Frame sequence number of last message received
+        uint lastFrameId;
+        // Number of lost frames, from frame count
+        ulong lostFrameCounter;
 
         // Target Object Data 0x0A04
         bool gotTargetData;
@@ -159,55 +164,23 @@ The example sketch outputs logging data via the XIAO's USB serial port, so you w
 
 TODO
 
-
-## Windows Application
-
-There's a nice-looking Windows application for testing the mmWave sensor, which uses a "pass through" (gateway) program in the XIAO. This receives characters from the Windows application and sends them to the ADT6161P, and receives characters from the ADT6161P and sends them to the Windows application.
-
-The Windows application implements the Tiny Frame protocol, so it basically contains the same code as the MR60BHA2 library.
-
+# Handling property changes
 
 TODO
-<!--
 
-## Communications Bug?
+# Checking for lost frames and sensor offline
 
-The mmWave sensor outputs an undocumented message with data type 0x0100. This contains a text message, either "breath rate = n.000000" or "heart rate = n.000000". (There's no need for a float value, it's an integer.)
+TODO
 
-Sending this message seems to disrupt the communications. Several messages are lost (thay are not sent), and transmission resumes half way through a subsequent message.
 
-You can see this in the log below, from the example sketch. The "breath rate = 88.000000" message is received at 14546 milliseconds, with frame id 0x0035. Then there's a delay of about 31 milliseconds before characters from a partial message are received (BE 00 FD...). The next correct message is received at 14593 milliseconds. This has frame id 0x003D, so 7 messages have been lost.
 
-I'm pretty sure this is not a problem with this library's XIAO receiver code. It seems to be a problem with the firmware in the ADT6101P processor which is sending the messages. (Maybe the float-to-text conversion has a buffer overflow?)
+## GUI Visualization Tool Application for Windows
 
-The _mumanchu_ library uses a state machine to receive messages, so it recovers. The Seeed Studio library does not notice it because it's looking for the start-of-frame character and bytes outside a frame are ignored.
+There's a nice-looking Windows application from Andar for visualizing data from the mmWave sensor, which is descibed in the HLK-LD6002 User Manual. This uses a "pass through" (gateway) program in the XIAO. It receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application thinks it is talking directly to the sensor.
 
-```
-14534ms
-01 29 34 00 04 0A 15 F8 00 00 B0 42 0D 
-dataType = 0A15
+The Windows application implements the Tiny Frame protocol, so it contains [almost] the same code as the MR60BHA2 library.
 
-14546ms
-01 29 35 00 17 01 00 F4 68 65 61 72 74 20 72 61 74 65 20 3D 20 38 38 2E 30 30 30 30 30 30 20 84 
-dataType = 0100
-heart rate = 88.000000 
-BE 14577ms    <- bytes outside a frame
-00 14578ms
-FD 14579ms
-25 14580ms
-BC 14582ms
-06 14584ms
-27 14586ms
-4A 14587ms
-BE 14589ms
-73 14591ms
-
-14593ms
-01 29 3D 00 04 0A 14 F0 00 00 A8 41 16 
-dataType = 0A14
-```
-
--->
+TODO
 
 
 ## Advantages of This Library
@@ -216,13 +189,14 @@ _<what about the disadvantages? - ed>_
 
 TODO
 
-
-
 ## References
 
 **HLK-LD6002 Tiny Frame Protocol** \
 This is reproduced here in case Hi-Link moves (or removes) the document. \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
+
+**HLK-LD6002 User Manual** \
+TODO put latest user manual on muman.ch/pub
 
 **Seeed Studio Library for the MR60BHA2** \
 https://github.com/Seeed-Projects/Seeed-mmWave-library
@@ -241,7 +215,7 @@ https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
 
 | Date       | Version  | Notes      |
 |:---------- |:---------| :--------- |
-| 2026.12.29 | 0.0.0    | Preliminary, testing in progress... |
+| 2026.12.30 | 0.0.0    | Preliminary, testing in progress... |
 
 
 <br/>
