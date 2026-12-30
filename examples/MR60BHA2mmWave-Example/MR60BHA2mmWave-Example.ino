@@ -1,6 +1,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.29
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.30
 // If you re-use this software, please include the above copyright notice
 // Released under the terms of the BSD-3-Clause License
 // For details, see https://github.com/mumanchu/MR60BHA2mmWave
@@ -12,7 +12,7 @@ typedef unsigned int uint;		// 16 or 32 bits, code should work for both
 typedef unsigned long ulong;	// always 32 bits
 typedef unsigned short ushort;	// always 16 bits
 
-// Patch out to remove debug trace output 
+// Comment this out to remove debug trace output 
 #define DEBUG
 
 // Serial port used for MR60BHA1mmWave debug output (derived from Stream)
@@ -76,7 +76,6 @@ void loop()
 	if (t - t1 >= 200) {
 		t1 = t;
 
-		// color sequence the rgb led
 		// there is no need for an RGB LED  library, the ESP32 contains a 
 		// 'Remote Control Transmitter' (RMT) which is used by the built-in 
 		// ESP32 method 'rgbLedWrite()'
@@ -100,9 +99,7 @@ void loop()
 			uint lux;
 			bh1750.readLux(&lux);
 
-			Serial.print("lux = ");
-			Serial.println(lux);
-			Serial.flush();
+			Serial.printf("lux = %u", lux);
 
 			bh1750.startMeasurement();
 		}
@@ -111,13 +108,36 @@ void loop()
 	// continuously poll the mmWave sensor for messages
 	// received messages are processed and the 'mmWave.properties' 
 	// structure is updated with the latest values
+	// this typically takes 5..20us
 	if (mmWave.receiveMessage()) {
+		// message received, process changed properties
+		processmmWaveProperties();
+	}
+}
 
-		// message received
-		//TODO do something with new or changed data
-		//TODO use the 'bool gotXXX' values to find out what message was received
-		//TODO set to 'false' when processed
+// Do something with new or changed data in mmWave.properties
+void processmmWaveProperties()
+{
+	// use a reference to save typing
+	MR60BHA2mmWave::MR60BHA2Properties& p = mmWave.properties;
+
+	// copy of previous properties for change detection
+	static MR60BHA2mmWave::MR60BHA2Properties oldp = { 0 };
+
+	// detect lost frames
+	// this means mmWave.receiveMessage() is not being called fast enough
+	if (p.lostFrameCounter && p.lostFrameCounter != oldp.lostFrameCounter) {
+		Serial.printf("lostFrameCounter = %lu\n\r", p.lostFrameCounter);
 	}
 
+	// TODO 
+	// - use the 'bool gotXXX' values to find out which messages have 
+	//   been received, set to 'false' when processed
+	// - check lastMsgTimestamp to see if sensor is off line
+	// - check lostFrameCounter to see if messages are being lost
+	// - etc
+
+	// save copy of previous properties for change detection
+	memcpy(&oldp, &p, sizeof(MR60BHA2mmWave::MR60BHA2Properties));
 }
 
