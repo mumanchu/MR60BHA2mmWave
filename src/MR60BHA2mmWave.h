@@ -49,9 +49,9 @@ public:
 		float y;		// metres
 		//float z;		// metres, z is not implemented
 		long dopIdx;	// index (doppler index)
-		long clusterId;	// ?
+		long clusterId;	// identifies the target (person) being tracked
 	};
-	#define MR60BHA2_MAXTARGETS 5	//TODO
+	#define MR60BHA2_MAXTARGETS 3	// up to 3 targets
 
 	// This structure holds all the data from the polled messages
 	struct MR60BHA2Properties
@@ -60,7 +60,7 @@ public:
 		ulong lastMsgTimestamp;
 		// Frame sequence number of last message received
 		uint lastFrameId;
-		// Number of lost frames, from frame count
+		// Number of lost frames, from message frame counts
 		ulong lostFrameCounter;
 
 		// Target Object Data 0x0A04
