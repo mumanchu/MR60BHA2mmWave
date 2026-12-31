@@ -2,15 +2,12 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 // Arduino-style class for Seeed Studio MR60BHA2 60GHz mmWave Sensor Kit
-// Supports the HLK-LD6002 UART Protocol
-// Copyright (C) https://muman.ch + https://github/numanchu, 2026.12.30
-// If you reuse this software, please include the above copyright notice
+// Andar ADTM6101PJDM41P02, with Hi-Link HLK-LD6002 and ADT6101P
+// Copyright (C) https://muman.ch + https://github/mumanchu, 2026.12.31
+// If you re-use this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
-
+// Full details on github, https://github/mumanchu/MR60BHA2mmWave
 /*
-Details on github
-https://github/mumanchu/MR60BHA2mmWave
-
 HLK-LD6002 Data Sheet
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
@@ -22,6 +19,9 @@ https://files.seeedstudio.com/wiki/mmwave-for-xiao/mr60/sch/mmWave_Sensor_SCH_V1
 
 Hi-Link HLK-LD6002 Files
 https://drive.google.com/drive/folders/1oMJYYOvhXx9uJD9SCkCsjMzLqdOg7AqR
+
+Andar ADTM6101PJDM41P02 mmWave Board
+https://www.andartechs.com/en-us/products/adtm6101pjdm41p02
 */
 
 #ifndef SERIAL_MONITOR
@@ -51,7 +51,7 @@ public:
 		long dopIdx;	// index (doppler index)
 		long clusterId;	// ?
 	};
-	#define MR60BHA2_MAXTARGETS 4 
+	#define MR60BHA2_MAXTARGETS 5	//TODO
 
 	// This structure holds all the data from the polled messages
 	struct MR60BHA2Properties
@@ -74,7 +74,7 @@ public:
 		TargetData pointCloudData[MR60BHA2_MAXTARGETS];
 	
 		// Report Phase Measurement Result 0x0A13
-		//TODO what does it mean?
+		//TODO what do these mean?
 		bool gotPhaseMeasurements;
 		float totalPhase;
 		float breathPhase;
@@ -146,13 +146,10 @@ bool MR60BHA2mmWave::begin(Stream* stream)
 {
 	this->stream = stream;
 
-	// set all properties to 0 or false
+	// set all properties to 0/false
 	memset(&properties, 0, sizeof(properties));
 	rxIndex = 0;
 	lastFrameId = 0;
-
-	//TODO startup delay?
-	delay(2000);
 
 	// clear the receive buffer
 	while (stream->available())
@@ -188,6 +185,13 @@ Message Frame
 */
 bool MR60BHA2mmWave::processByte(byte b)
 {
+	#ifdef DEBUG
+	// show bytes received
+	if (rxIndex == 0 && b == 0x01)
+		Serial.println();
+	Serial.printf("%02X ", b);
+	#endif
+
 	// wait for start-of-frame (SOF) character
 	if (rxIndex == 0) {
 		if (b != 0x01) {
@@ -243,8 +247,9 @@ bool MR60BHA2mmWave::processByte(byte b)
 			return false;
 		}
 		// check for lost frames
+		// note: rxFrameId is set to zero when sensor's RST button is pressed
 		ulong df = rxFrameId - properties.lastFrameId - 1;
-		if (df != 0 && properties.lastFrameId != 0)
+		if (df != 0 && properties.lastFrameId != 0 && rxFrameId != 0)
 			properties.lostFrameCounter += df;
 		properties.lastFrameId = rxFrameId;
 
