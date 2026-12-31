@@ -1,4 +1,4 @@
-# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
+﻿# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
 
 _** WORK IN PROGRESS ** \
 Subject to change without noticing_
@@ -271,7 +271,7 @@ https://www.andartechs.com/en-us/products/adtm6101pjdm41p02
 
 **MR60BHA2 Radar Console** \
 For advanced analysis, check out these browser-based packages \
-https://github.com/pit711/mr60bha2-radar-console
+https://github.com/pit711/mr60bha2-radar-console \
 https://github.com/akkauppi/mr60bha2-internals
 
 
