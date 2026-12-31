@@ -1,9 +1,9 @@
 ///////////////////////////////////////////////////////////////////////////////
-// Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.30
+// Example, Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.31
 // If you re-use this software, please include the above copyright notice
-// Released under the terms of the BSD-3-Clause License
-// For details, see https://github.com/mumanchu/MR60BHA2mmWave
+// Released under the terms of the BSD 3-Clause License
+// For details see https://github.com/mumanchu/MR60BHA2mmWave
 
 #include <Wire.h>
 
@@ -19,8 +19,8 @@ typedef unsigned short ushort;	// always 16 bits
 // the data sent to this port should be displayed on the Serial Monitor
 #define SERIAL_MONITOR Serial
 
-// Serial port for the HLK-LD6002 mmWave sensor
-HardwareSerial mmWaveSerial(0);
+// Serial port for the mmWave sensor board, UART0
+#define MMWAVE_SERIAL Serial0
 
 #include "MR60BHA2mmWave.h"
 MR60BHA2mmWave mmWave;
@@ -34,7 +34,7 @@ void setup()
 {
 	// serial port for the Serial Monitor, USB CDC
 	Serial.begin(115200);
-	delay(1000);
+	//delay(1000);
 	Serial.println("\r\nMR60BHA2 Started...\r\n");
 	Serial.flush();
 
@@ -53,8 +53,8 @@ void setup()
 	bh1750.startMeasurement();
 
 	// HLK-LD6002 mmWave sensor
-	mmWaveSerial.begin(115200);
-	if (!mmWave.begin(&mmWaveSerial)) {
+	MMWAVE_SERIAL.begin(115200);
+	if (!mmWave.begin(&MMWAVE_SERIAL)) {
 		Serial.println("mmWave.begin() failed");
 		Serial.flush();
 		while (1);
@@ -98,9 +98,7 @@ void loop()
 		if (bh1750.isReady()) {
 			uint lux;
 			bh1750.readLux(&lux);
-
-			Serial.printf("lux = %u", lux);
-
+			Serial.printf("\n\rlux = %u ", lux);
 			bh1750.startMeasurement();
 		}
 	}
@@ -126,6 +124,7 @@ void processmmWaveProperties()
 
 	// detect lost frames
 	// this means mmWave.receiveMessage() is not being called fast enough
+	// or another loop() process is taking too long
 	if (p.lostFrameCounter && p.lostFrameCounter != oldp.lostFrameCounter) {
 		Serial.printf("lostFrameCounter = %lu\n\r", p.lostFrameCounter);
 	}
@@ -140,4 +139,3 @@ void processmmWaveProperties()
 	// save copy of previous properties for change detection
 	memcpy(&oldp, &p, sizeof(MR60BHA2mmWave::MR60BHA2Properties));
 }
-
