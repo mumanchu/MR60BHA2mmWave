@@ -13,7 +13,7 @@ This is an alternative library to the official Seeed Studio library. It contains
 
 The code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
 
-A simple UART serial protocol is used to communicate with the mmWave board, called the "Tiny Frame" proticol. The messages are not fully described in the document provided by Seeed Studio. So here is a link to the full protocol document from Hi-Link: \
+A simple UART serial protocol is used to communicate with the mmWave board, called the "Tiny Frame" protocol. The messages are not fully described in the document provided by Seeed Studio. So here is a link to the full protocol document from Hi-Link: \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
 The example sketch outputs Serial Monitor messages via the XIAO board's USB CDC serial port, so you will need to open the sensor's box to access the XIAO's USB-C connector. 
