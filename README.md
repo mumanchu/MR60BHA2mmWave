@@ -1,4 +1,4 @@
-﻿# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
+# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
 
 _** WORK IN PROGRESS ** \
 Subject to change without noticing_
@@ -28,6 +28,14 @@ https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit
 
 My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to update the firmware.
 
+### Number of targets
+
+The Seeed Studio MR60BHA2 can simultaneously track up to 3 targets within a 6-meter range. 
+
+* When the radar detects reflections (point clouds) and groups them into up to three individual targets, it assigns each group a clusterId. This ID remains stable across consecutive data frames (in target report frames like 0x0A04) so your code can follow the same person as they move around the room.
+* Target Position & Presence (Up to 3 people): Starting with firmware v1.6.4, the sensor reports X/Y coordinates, speed, and presence for up to 3 individuals up to 6 meters away.
+* Vital Signs (1 person only): Heart rate and breathing detection only work within 1.5 meters and are designed for a single stationary person. The sensor cannot separate vitals for multiple people, it outputs one global reading for whoever is closest.
+
 
 ## Class Reference
 
@@ -51,9 +59,9 @@ public:
         float y;        // metres
         //float z;      // metres, z is not implemented
         long dopIdx;    // index (doppler index)
-        long clusterId; // ?
+        long clusterId; // // identifies the target (person) being tracked
     };
-    #define MR60BHA2_MAXTARGETS 4    //TODO
+    #define MR60BHA2_MAXTARGETS 3    // up to 3 targets
 
     // This structure holds all the data from the polled messages
     struct MR60BHA2Properties
