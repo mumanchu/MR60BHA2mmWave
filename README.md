@@ -36,6 +36,23 @@ The Seeed Studio MR60BHA2 can simultaneously track up to 3 targets within a 6-me
 * Target Position & Presence (Up to 3 people): Starting with firmware v1.6.4, the sensor reports X/Y coordinates, speed, and presence for up to 3 individuals up to 6 meters away.
 * Vital Signs (1 person only): Heart rate and breathing detection only work within 1.5 meters and are designed for a single stationary person. The sensor cannot separate vitals for multiple people, it outputs one global reading for whoever is closest.
 
+### Grove Connector
+
+The Grove connector is not used by this library example, or by the Seeed Studio code. You could program this according to your application.
+
+Pins 1 and 2 can be used as I2C, UART or general-purpose GPIO pins. These are connected to D0 and D10.
+Pins 3 and 4 are for powering the peripheral, VCC 5V and GND.
+
+| Pin | Wire Color | I2C    | Digital/Analog GPIO   | UART |
+|:----|:----       |:----   |:----                  |:---- |
+| 1   | Yellow     | SCL    | D0/A0 (or PWM/signal) | RXD  |
+| 2   | White      | SDA    | D10                   | TXD  |
+| 3   | Red        | VCC 5V | VCC 5V                | VCC 5V |
+| 4   | Black      | GND    | GND                   | GND  |
+
+> [!CAUTION]
+> **The VCC pin 3 is connected to 5V. Do not use it for 3.3V devices!**
+
 
 ## Class Reference
 
