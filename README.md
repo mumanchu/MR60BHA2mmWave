@@ -34,7 +34,7 @@ The MR60BHA2 can simultaneously track up to 3 targets within a 6-meter range.
 
 * When the radar detects reflections (point clouds) and groups them into up to three individual targets, it assigns each group a `clusterId`. This ID remains the same across consecutive data frames (in target report frames like 0x0A04) so your code can follow the same person as they move around the room.
 * Target Position and Presence (up to 3 people): Starting with firmware v1.6.4, the sensor reports X/Y coordinates, speed and presence for up to 3 individuals up to 6 meters away.
-* Vital Signs (1 person only): Heart rate and breathing detection only work within 1.5 meters and are designed for a single stationary person. The sensor cannot separate vital signs for multiple people, it outputs one global reading for whoever is closest. (So it won't work if there's more than one person in the bed.)
+* Vital Signs (1 person only): Heart rate and breathing detection only work within 1.5 meters and are designed for a single stationary person. The sensor cannot separate vital signs for multiple people, it outputs one global reading for whoever is closest. It will not work if the bed contains two or more people.
 
 ### Grove Connector
 
@@ -194,7 +194,7 @@ The mmWave board is polled as fast as possible with `mmWave.receiveMessage()`. T
 
 `processmmWaveProperties()` is called whenever a new message is received. This contains your custom code to process changed property values according to your application.
 
-Messages are sent very fast and it easy to miss them. The `properties.lostFrames` value can be used to check for lost messages. If greater than 0 it means that `receiveMessage()` is not being called fast enough, or that another `loop()` process is taking too long. 
+The sensor board sends messages very fast and it easy to miss them. The `properties.lostFrames` value can be used to check for lost messages. If this count increments, it means that `receiveMessage()` is not being called fast enough or that another `loop()` process is taking too long. 
 
 In critical applications, the `properties.lastMsgTimestamp` value can be used to check that the sensor board is still sending messages. 
 
@@ -203,15 +203,15 @@ In critical applications, the `properties.lastMsgTimestamp` value can be used to
 
 ## GUI Visualization Application for Windows
 
-A Windows application can be downloaded from the Seeed Stdio Wiki (MR60BHA2 GUI Software: Seeed_Studio_mmWave_Sensor_MR60BHA2_GUI.zip) for visualizing mmWave data. This uses a "pass through" (gateway) program in the XIAO. It receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application implements the Tiny Frame protocol, and thinks it is talking directly to the mmWave sensor board.
+A Windows application can be downloaded from the Seeed Stdio Wiki (MR60BHA2 GUI Software: Seeed_Studio_mmWave_Sensor_MR60BHA2_GUI.zip) for visualizing mmWave data. This uses a "pass through" (gateway) program in the XIAO. The gateway receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application implements the Tiny Frame protocol, and thinks it is talking directly to the Andar sensor board.
 
-This is the same GUI application that's described in the HLK-LD6002 User Manual (but it shows the "Seeed Studio" logo instead of "Hi-Link"). 
+This looks like the same GUI application that's described in the HLK-LD6002 User Manual, showing the "Seeed Studio" logo instead of "Hi-Link". 
 
 <img height="300" alt="MR60BHA2 App" src="https://github.com/mumanchu/mumanchu/blob/main/assets/mr60bha2/mr60bha2-app.png" />
 
-The application is mysteriously called 'new-gui-clean.exe'. (As usual, it is not signed and has no author or company details in the Properties.)
+The application is mysteriously called `new-gui-clean.exe`. (As usual, it is not signed and has no author or company details in the Properties.)
 
-Load this enormous gateway sketch into the XIAO before running the GUI application.
+Before running the GUI application, load this enormous gateway sketch into the XIAO.
 
 ```cpp
 void setup() 
@@ -232,7 +232,7 @@ void loop()
 
 ## Text Sent After Reset
 
-When the ADTM6101PJDM41P02 module starts up, or the Seeed Studio board's RST button is pressed, the ADT6101P sends some ASCII text. 
+When the Andar ADTM6101PJDM41P02 module starts up, or the Seeed Studio board's RST button is pressed, the ADT6101P sends some ASCII text. 
 
 This data is ignored by the library, but it's interesting...
 
