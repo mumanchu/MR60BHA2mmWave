@@ -5,35 +5,37 @@ Subject to change without noticing_
 
 <br/>
 
-The Seeed Studio MR60BHA2 is a boxed sensor module containing a Hi-Link HLK-LD6002 60GHz mmWave sensor with an Andar ADT6101P co-processor, a WS2812 RGB LED, a BH1750 ambient light sensor and a XIAO ESP32-C6 microcontroller.
+The Seeed Studio MR60BHA2 is a boxed sensor module containing a Hi-Link HLK-LD6002 60GHz mmWave sensor with an Andar ADT6101P co-processor, a WS2812 RGB LED, a BH1750 ambient light sensor (I2C) and a nice Seeed Studio XIAO ESP32-C6 microcontroller. The ADTM6101PJDM41P02 mmWave board is made by Andar.
 
-This is an alternative library to the Seeed Studio library. It contains a class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
+<img height="300" alt="Seeed Studio MR60BHA2" src="https://github.com/mumanchu/mumanchu/blob/main/assets/mr60bha2/mr60bha2-small.jpg" />
 
-This code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
+This is an alternative library to the official Seeed Studio library. It contains a class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
 
-The HLK-LD6002 serial protocol is called "Tiny Frame". The messages are not fully described in the document provided on the Seeed Studio Wiki. So here is a link to the full protocol document from Hi-Link: \
+The code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
+
+A simple UART serial protocol is used to communicate with the mmWave board, called the "Tiny Frame" proticol. The messages are not fully described in the document provided by Seeed Studio. So here is a link to the full protocol document from Hi-Link: \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
-The example sketch outputs Serial Monitor messages via the XIAO's USB CDC serial port, so you will need to open the sensor case to access the XIAO's USB-C connector. The USB-C connector you can see when the case is closed is only to supply the 5V power for the module.
+The example sketch outputs Serial Monitor messages via the XIAO board's USB CDC serial port, so you will need to open the sensor's box to access the XIAO's USB-C connector. 
+
+> [!NOTE]
+> The USB-C connector you can see when the box is closed is only for suppling the 5V power for the module. It cannot be used for serial communications :-(
 
 WiFi and Bluetooth communications ~~will be~~ may be added soon.
 
 Full details of the kit can be found in the Seeed Studio Wiki: \
 https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit
 
-TODO pictures
-
-<img height="300" alt="Seeed Studio MR60BHA2" src="images/mr60bha2.jpg" />
-
 My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to update the firmware.
-
-TODO more details here
-
 
 
 ## Class Reference
 
-TODO 
+Below is an overview of the class's properties and methods. See the comments in the [source code](./src/MR60BHA2mmWave.h) for full details of the methods.
+
+As usual, the C++ code is in a single include file (.h). If you need to access the class from more than one source file, separate it into `.h` and `.cpp` files.
+
+The Arduino architecture means you don't have to `#include` all the C++ include files like `stdlib.h`, `stream.h` etc. But you may have to include these if you are using the class in a different environment.
 
 ```cpp
 class MR60BHA2mmWave
@@ -74,7 +76,7 @@ public:
         TargetData pointCloudData[MR60BHA2_MAXTARGETS];
     
         // Report Phase Measurement Result 0x0A13
-        //TODO what does it mean?
+        //TODO what do these mean?
         bool gotPhaseMeasurements;
         float totalPhase;
         float breathPhase;
@@ -124,7 +126,7 @@ public:
 };
 ```
 
-TODO 
+There's a separate class for the I2C light sensor...
 
 ```cpp
 class BH1750LightSensor
@@ -156,51 +158,100 @@ public:
 
 ## Example Sketch
 
-The example sketch outputs logging data via the XIAO's USB serial port, so you will need to open the sensor case to access the XIAO's USB-C connector. It's easy to open without a tool, just pull the two halves apart by hand.
+The example sketch outputs logging data via the XIAO's USB CDC serial port `Serial`, so you will need to open the sensor box to access the XIAO's USB-C connector. It's easy to open without a tool, just pull the two halves apart by hand.
 
-TODO
+The mmWave board uses `Serial0`.
 
-### Handling property changes
+`loop()` contains two simple schedulers. The first controls the RGB LED and sequences the LED colors every 200ms. The second reads and displays the LUX value every 2 seconds.
 
-TODO
+The mmWave board is polled as fast as possible with `mmWave.receiveMessage()`. This uses a simple state machine to receive each message. When a valid message is received, it is processed and the `properties` structure is updated. 
 
-### Checking for lost frames and sensor offline
+`processmmWaveProperties()` is called whenever a new message is received. This contains your custom code to process changed property values according to your application.
+
+Messages are sent very fast and it easy to miss them. The `properties.lostFrames` value can be used to check for lost messages. If greater than 0 it means that `receiveMessage()` is not being called fast enough, or that another `loop()` process is taking too long. 
+
+In critical applications, the `properties.lastMsgTimestamp` value can be used to check that the sensor board is still sending messages. 
+
+<!-- ### Handling property changes -->
 
 
-TODO messages are sent very fast, easy to miss them, see `properties.lostFrames` value
+## GUI Visualization Application for Windows
+
+A Windows application can be downloaded from the Wiki for visualizing mmWave data. This uses a "pass through" (gateway) program in the XIAO. It receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application thinks it is talking directly to the sensor board. The Windows application implements the Tiny Frame protocol.
+
+This is the same GUI application that's described in the HLK-LD6002 User Manual (but it shows the "Seeed Studio" logo instead of "Hi-Link"). 
+
+<img height="300" alt="MR60BHA2 App" src="https://github.com/mumanchu/mumanchu/blob/main/assets/mr60bha2/mr60bha2-app.png" />
+
+The application is mysteriously called 'new-gui-clean.exe'. (As usual, it is not signed and has no author or company details in the Properties.)
+
+Load this enormous gateway sketch into the XIAO before running the GUI application.
+
+```cpp
+void setup() 
+{
+    Serial.begin(115200);   // XIAO USB-C CDC port
+    Serial0.begin(115200);  // serial port for the mmWave board
+}
+
+void loop() 
+{
+    while (Serial.available())
+        Serial0.write((byte)Serial.read());
+    while (Serial0.available())
+        Serial.write((byte)Serial0.read());
+}
+```
 
 
+## Text Sent After Reset
 
-## GUI Visualization Tool Application for Windows
+When the ADTM6101PJDM41P02 module starts up, or the Seeed Studio board's RST button is pressed, the ADT6101P sends some ASCII text. 
 
-There's a nice-looking Windows application from Andar for visualizing data from the mmWave sensor, which is descibed in the HLK-LD6002 User Manual. This uses a "pass through" (gateway) program in the XIAO. It receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application thinks it is talking directly to the sensor.
+This data is ignored by the library, but it's interesting...
 
-The Windows application implements the Tiny Frame protocol, so it contains [almost] the same code as the MR60BHA2 library.
+```
+*********************************************************
+**************Location: jump code!***********************
+**************Version:3.0.0!*****************************
+*********************************************************
+[JUMP CODE] code Length0: 1fb8 code Length1: 1fb8 code exsit: 005a, code address: 00000000
+[JUMP CODE] Success jump to boot!
+init sp: 20027000, reset handler: 20008bd1
+*********************************************************
+**************Location: boot area!***********************
+**************Version:3.0.0******************************
+*********************************************************
+[Boot Area] isUpdateFg = 0x2, updateAppxFg: 0x4, loadFg: 0x2, factoryFg:0xff
+[Boot Area] Flash read done.
+init sp: 20007218, reset handler: 000080d1
 
-TODO
-
+Andar ADT6101P people counting V1.6.12 
+```
 
 ## Advantages of This Library
 
+* ur
+* um
+* i mean...
+* hmmm
+
 _<what about the disadvantages? - ed>_
 
-TODO
 
 ## References
 
-**HLK-LD6002 Tiny Frame Protocol V1.3** \
+**HLK-LD6002 Tiny Frame Protocol V1.3 2025-06-07** \
 Reproduced here in case Hi-Link moves (or removes) the document. \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
 **HLK-LD6002 User Manual V1.1** \
 https://muman.ch/pub/HLK-LD6002-User-Manual-V1.1.pdf
+https://files.seeedstudio.com/wiki/mmwave-for-xiao/mr60/datasheet/MR60BHA2_Breathing_and_Heartbeat_Module.pdf
 
 **Hi-Link Product Page for HLK-LD6002** \
 with Download Files section \
 https://www.hlktech.net/index.php?id=1180
-
-**Seeed Studio Library for the MR60BHA2** \
-https://github.com/Seeed-Projects/Seeed-mmWave-library
 
 **Seeed Studio Wiki** \
 https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit/
@@ -208,15 +259,26 @@ https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit/
 **Schematic** \
 https://files.seeedstudio.com/wiki/mmwave-for-xiao/mr60/sch/mmWave_Sensor_SCH_V1.0.pdf
 
+**Seeed Studio Library for the MR60BHA2** \
+https://github.com/Seeed-Projects/Seeed-mmWave-library
+
 **XIAO ESP32-C6** \
 https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
+
+**Andar ADTM6101PJDM41P02 Board** \
+https://www.andartechs.com/en-us/products/adtm6101pjdm41p02
+
+**MR60BHA2 Radar Console** \
+For advanced analysis, check out this browser-based software. It requires custom firmware to be flashed into the ADT6101P, with Python support.
+https://github.com/pit711/mr60bha2-radar-console
+https://github.com/akkauppi/mr60bha2-internals
 
 
 ## Revision History
 
 | Date       | Version  | Notes      |
 |:---------- |:---------| :--------- |
-| 2026.12.30 | 0.0.0    | Preliminary, testing in progress... |
+| 2026.12.31 | 0.0.0    | Preliminary, testing in progress... |
 
 
 <br/>
