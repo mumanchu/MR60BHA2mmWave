@@ -177,7 +177,7 @@ In critical applications, the `properties.lastMsgTimestamp` value can be used to
 
 ## GUI Visualization Application for Windows
 
-A Windows application can be downloaded from the Wiki for visualizing mmWave data. This uses a "pass through" (gateway) program in the XIAO. It receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application thinks it is talking directly to the sensor board. The Windows application implements the Tiny Frame protocol.
+A Windows application can be downloaded from the Seeed Stdio Wiki (MR60BHA2 GUI Software: Seeed_Studio_mmWave_Sensor_MR60BHA2_GUI.zip) for visualizing mmWave data. This uses a "pass through" (gateway) program in the XIAO. It receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application implements the Tiny Frame protocol, and thinks it is talking directly to the mmWave sensor board.
 
 This is the same GUI application that's described in the HLK-LD6002 User Manual (but it shows the "Seeed Studio" logo instead of "Hi-Link"). 
 
@@ -233,6 +233,7 @@ Andar ADT6101P people counting V1.6.12
 
 * ur
 * um
+* yeah
 * i mean...
 * hmmm
 
@@ -269,7 +270,7 @@ https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
 https://www.andartechs.com/en-us/products/adtm6101pjdm41p02
 
 **MR60BHA2 Radar Console** \
-For advanced analysis, check out this browser-based software. It requires custom firmware to be flashed into the ADT6101P, with Python support.
+For advanced analysis, check out these browser-based packages \
 https://github.com/pit711/mr60bha2-radar-console
 https://github.com/akkauppi/mr60bha2-internals
 
