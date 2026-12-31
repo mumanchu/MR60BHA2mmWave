@@ -9,14 +9,14 @@ The Seeed Studio MR60BHA2 is a boxed sensor module containing a Hi-Link HLK-LD60
 
 <img height="300" alt="Seeed Studio MR60BHA2" src="https://github.com/mumanchu/mumanchu/blob/main/assets/mr60bha2/mr60bha2-small.jpg" />
 
-This is an alternative library to the official Seeed Studio library. It contains a class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
+This is an alternative library to the official Seeed mmWave Library. It contains a class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
 
 The code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
 
-A simple UART serial protocol is used to communicate with the mmWave board, called the "Tiny Frame" protocol. The messages are not fully described in the document provided by Seeed Studio. So here is a link to the full protocol document from Hi-Link: \
+A simple UART serial protocol communicates with the mmWave board, called the "Tiny Frame" protocol. Its messages are not fully described in the document provided by Seeed Studio, so here is a link to the full protocol document from Hi-Link: \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
-The example sketch outputs Serial Monitor messages via the XIAO board's USB CDC serial port, so you will need to open the sensor's box to access the XIAO's USB-C connector. 
+The example sketch outputs Serial Monitor messages via the XIAO board's USB-C CDC serial port. You will need to open the sensor's box to access the XIAO's USB-C connector. 
 
 > [!NOTE]
 > The USB-C connector you can see when the box is closed is only for suppling the 5V power for the module. It cannot be used for serial communications :-(
@@ -28,19 +28,20 @@ https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit
 
 My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to update the firmware.
 
-### Number of targets
+### Number of Targets
 
-The Seeed Studio MR60BHA2 can simultaneously track up to 3 targets within a 6-meter range. 
+The MR60BHA2 can simultaneously track up to 3 targets within a 6-meter range. 
 
-* When the radar detects reflections (point clouds) and groups them into up to three individual targets, it assigns each group a clusterId. This ID remains stable across consecutive data frames (in target report frames like 0x0A04) so your code can follow the same person as they move around the room.
-* Target Position & Presence (Up to 3 people): Starting with firmware v1.6.4, the sensor reports X/Y coordinates, speed, and presence for up to 3 individuals up to 6 meters away.
-* Vital Signs (1 person only): Heart rate and breathing detection only work within 1.5 meters and are designed for a single stationary person. The sensor cannot separate vitals for multiple people, it outputs one global reading for whoever is closest.
+* When the radar detects reflections (point clouds) and groups them into up to three individual targets, it assigns each group a `clusterId`. This ID remains the same across consecutive data frames (in target report frames like 0x0A04) so your code can follow the same person as they move around the room.
+* Target Position and Presence (up to 3 people): Starting with firmware v1.6.4, the sensor reports X/Y coordinates, speed and presence for up to 3 individuals up to 6 meters away.
+* Vital Signs (1 person only): Heart rate and breathing detection only work within 1.5 meters and are designed for a single stationary person. The sensor cannot separate vital signs for multiple people, it outputs one global reading for whoever is closest. (So it won't work if there's more than one person in the bed.)
 
 ### Grove Connector
 
-The Grove connector is not used by this library example, or by the Seeed Studio code. You could program this according to your application.
+The Grove connector is not used by this library example. Program it according to your application.
 
-Pins 1 and 2 can be used as I2C, UART or general-purpose GPIO pins. These are connected to D0 and D10.
+Pins 1 and 2 can be used as I2C, UART or general-purpose GPIO pins. These are connected to XIAO ESP32-C6 pins D0 and D10.
+
 Pins 3 and 4 are for powering the peripheral, VCC 5V and GND.
 
 | Pin | Wire Color | I2C    | Digital/Analog GPIO   | UART |
@@ -51,12 +52,12 @@ Pins 3 and 4 are for powering the peripheral, VCC 5V and GND.
 | 4   | Black      | GND    | GND                   | GND  |
 
 > [!CAUTION]
-> **The VCC pin 3 is connected to 5V. Do not use it for 3.3V devices!**
+> **Grove connector VCC pin 3 is connected to 5V. Do NOT use it for 3.3V devices!**
 
 
 ## Class Reference
 
-Below is an overview of the class's properties and methods. See the comments in the [source code](./src/MR60BHA2mmWave.h) for full details of the methods.
+Below is an overview of the `MR60BHA2mmWave` class properties and methods. See the comments in the [source code](./src/MR60BHA2mmWave.h) for full details of the methods.
 
 As usual, the C++ code is in a single include file (.h). If you need to access the class from more than one source file, separate it into `.h` and `.cpp` files.
 
@@ -76,7 +77,7 @@ public:
         float y;        // metres
         //float z;      // metres, z is not implemented
         long dopIdx;    // index (doppler index)
-        long clusterId; // // identifies the target (person) being tracked
+        long clusterId; // identifies the target (person) being tracked
     };
     #define MR60BHA2_MAXTARGETS 3    // up to 3 targets
 
@@ -285,7 +286,7 @@ https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit/
 **Schematic** \
 https://files.seeedstudio.com/wiki/mmwave-for-xiao/mr60/sch/mmWave_Sensor_SCH_V1.0.pdf
 
-**Seeed Studio Library for the MR60BHA2** \
+**Seeed mmWave Library for the MR60BHA2** \
 https://github.com/Seeed-Projects/Seeed-mmWave-library
 
 **XIAO ESP32-C6** \
