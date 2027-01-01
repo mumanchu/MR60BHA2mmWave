@@ -16,12 +16,12 @@ The code runs on the XIAO ESP32-C6. It processes the serial messages from the AD
 A simple UART serial protocol communicates with the mmWave board, called the "Tiny Frame" protocol. Its messages are not fully described in the document provided by Seeed Studio, so here is a link to the full protocol document from Hi-Link: \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
-The example sketch outputs Serial Monitor messages via the XIAO board's USB-C CDC serial port. You will need to open the sensor's box to access the XIAO's USB-C connector. 
+The example sketch outputs Serial Monitor messages via the XIAO board's USB-C CDC serial port. You will need to open the sensor's box to access the XIAO's USB-C connector. The box easy to open without a tool, put a fingernail in the gap and (gently) pull the two halves apart by hand.
 
 > [!NOTE]
 > The USB-C connector you can see when the box is closed is _only_ for suppling the 5V power for the module. It cannot be used for serial communications :-(
 
-WiFi and Bluetooth communications ~~will be~~ may be added soon.
+WiFi and Bluetooth communications ~~will be~~ could be added, but it's probably not worth the effort. A C# .NET class for a Windows app to handle USB CDC messages from an MR60BHA2 containing the XIAO gateway is available on request.
 
 Full details of the kit can be found in the Seeed Studio Wiki: \
 https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit
@@ -33,9 +33,9 @@ My board contained the latest Seeed Studio firwmare version, 1.6.12 (from 2025).
 
 The MR60BHA2 can simultaneously track up to 3 targets within a 6 metre range. 
 
-* When the radar detects reflections (point clouds) and groups them into up to three individual targets, it assigns each group a `clusterId`. This ID remains the same across consecutive data frames (in target report frames like 0x0A04) so your code can follow the same person as they move around the room.
-* Target Position and Presence (up to 3 people): The sensor reports X/Y coordinates, speed and presence for up to 3 individuals up to 6 metres away.
-* Vital Signs (1 person only): Heart rate and breathing detection only works within 1.5 metres, for a single stationary person. The sensor cannot separate vital signs for multiple people, it outputs one global reading for whoever is closest. It will not work if the bed contains two or more people.
+* When the radar detects reflections (point clouds) and groups them into up to three individual targets, it assigns each group a `clusterId`. This ID remains the same across consecutive data frames (in target report frames like 0x0A04) so your ~~laser weapon~~ code can track the same person as they move around the room.
+* Target Position and Presence for up to 3 people: The sensor reports X/Y coordinates, speed and presence for up to 3 targets up to 6 metres away.
+* Vital Signs (1 person only): Heart rate and breathing detection only works within 1.5 metres, for a single sedentary person. The sensor cannot separate vital signs for multiple people. It outputs one global reading for whoever is closest. It will not work reliably if the bed contains two or more people.
 
 
 ## Grove Connector
@@ -208,13 +208,13 @@ public:
 
 ## Example Sketch
 
-The example sketch outputs logging data via the XIAO's USB CDC serial port `Serial`, so you must open the sensor box to access the XIAO's USB-C connector. The box easy to open without a tool, put a finger nail in the gap and (gently) pull the two halves apart by hand.
+The example sketch outputs logging data via the XIAO's USB CDC serial port `Serial`, so you must open the sensor box to access the XIAO's USB-C connector. The box easy to open without a tool, put a fingernail in the gap and (gently) pull the two halves apart by hand.
 
 The mmWave board uses `Serial0`.
 
 `loop()` contains two simple schedulers. The first controls the RGB LED and sequences the LED colors every 200ms. The second reads and displays the LUX value every 2 seconds.
 
-The mmWave board is polled as fast as possible with `mmWave.receiveMessage()`. This uses a simple state machine to receive each message. When a valid message is received, it is processed and the `properties` structure is updated. 
+The mmWave board is polled as fast as possible with `mmWave.receiveMessage()`. This uses a simple state machine to receive each message. When a valid message is received, it is processed and the `properties` structure is updated. If you want to do custom message processing, you can override `MR60BHA2mmWave::processMessage()` in a derived class (or just edit the library code ;-)
 
 `processmmWaveProperties()` is called whenever a new message is received. This contains your custom code to process changed property values according to your application.
 
@@ -225,7 +225,7 @@ In critical applications, the `properties.lastMsgTimestamp` value could be used 
 <!-- ### Handling property changes -->
 
 
-## GUI Visualization Application for Windows
+## Seeed Studio GUI Visualization Application for Windows
 
 A Windows application can be downloaded from the Seeed Stdio Wiki (MR60BHA2 GUI Software: Seeed_Studio_mmWave_Sensor_MR60BHA2_GUI.zip) for visualizing mmWave data. 
 
