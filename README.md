@@ -9,7 +9,7 @@ The Seeed Studio MR60BHA2 is a boxed sensor module containing an Andar ADTM6101P
 
 <img height="300" alt="Seeed Studio MR60BHA2" src="https://github.com/mumanchu/mumanchu/blob/main/assets/mr60bha2/mr60bha2-small.jpg" />
 
-This is an alternative library to the official 'Seeed mmWave Library'. It contains a _mumanchu_ class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
+This is an alternative library to the official 'Seeed mmWave Library'. It also contains a _mumanchu_ class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
 
 The code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
 
@@ -26,9 +26,10 @@ WiFi and Bluetooth communications ~~will be~~ may be added soon.
 Full details of the kit can be found in the Seeed Studio Wiki: \
 https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit
 
-My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did not need to update the firmware.
+My board contained the latest Seeed Studio firwmare version, 1.6.12 (from 2025). So I did not need to update the firmware. See "Firmware Update?" below.
 
-### Number of Targets
+
+## Number of Targets
 
 The MR60BHA2 can simultaneously track up to 3 targets within a 6 metre range. 
 
@@ -36,7 +37,8 @@ The MR60BHA2 can simultaneously track up to 3 targets within a 6 metre range.
 * Target Position and Presence (up to 3 people): The sensor reports X/Y coordinates, speed and presence for up to 3 individuals up to 6 metres away.
 * Vital Signs (1 person only): Heart rate and breathing detection only works within 1.5 metres, for a single stationary person. The sensor cannot separate vital signs for multiple people, it outputs one global reading for whoever is closest. It will not work if the bed contains two or more people.
 
-### Grove Connector
+
+## Grove Connector
 
 The Grove connector is not used by this library example. Program it according to your application.
 
@@ -57,7 +59,7 @@ Pins 3 and 4 are for powering the peripheral, VCC 5V and GND.
 
 ## Firmware Update?
 
-It's been a long time since firmware V1.16.12 was released (2025). Many are saying this version still has nasty problems with the breathing and heart rate monitoring algorithms. These algorithms are not open source.
+It's been a long time since firmware V1.16.12 was released in 2025. Many are saying this version still has nasty problems with the breathing and heart rate monitoring algorithms. These algorithms are not open source.
 
 This is what they are saying on the Seeed Studio Forum: \
 https://forum.seeedstudio.com/t/mr60bha2-is-firmware-development-still-active-serious-bugs-remain-in-v1-6-12/295780/3
@@ -78,6 +80,8 @@ Below is an overview of the `MR60BHA2mmWave` class properties and methods. See t
 As usual, the C++ code is in a single include file, `MR60BHA2mmWave.h`. If you need to access the class from more than one source file, separate this file into `.h` and `.cpp` files.
 
 The Arduino architecture means you don't have to `#include` all the C++ include files like `stdlib.h`, `stream.h` etc. But you may have to include these if you are using the class in a different environment.
+
+For custom message handling, you can create a derived class and override `processMessage()`.
 
 ```cpp
 class MR60BHA2mmWave
@@ -226,7 +230,7 @@ In critical applications, the `properties.lastMsgTimestamp` value could be used 
 
 A Windows application can be downloaded from the Seeed Stdio Wiki (MR60BHA2 GUI Software: Seeed_Studio_mmWave_Sensor_MR60BHA2_GUI.zip) for visualizing mmWave data. 
 
-It uses a "pass through" gateway program in the XIAO. The gateway receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application implements the Tiny Frame protocol, and thinks it is talking directly to the Andar sensor board.
+It requires a "pass through" gateway program in the XIAO. The gateway receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application implements the Tiny Frame protocol, and thinks it is talking directly to the Andar sensor board.
 
 This seems to be the same GUI application that's described in the HLK-LD6002 User Manual, but showing the "Seeed Studio" logo instead of "Hi-Link". 
 
@@ -316,7 +320,7 @@ https://github.com/Seeed-Projects/Seeed-mmWave-library
 https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
 
 **Andar ADTM6101PJDM41P02 Board** \
-https://www.andartechs.com/en-us/products/adtm6101pjdm41p02
+https://www.andartechs.com/en-us/products/adtm6101pjdm41p02 \
 https://www.andartechs.com/en-us/applications/adtm6101pjdm41p02-respiration-heart-rate-monitoring
 
 **MR60BHA2 Radar Console** \
