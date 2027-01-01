@@ -64,7 +64,7 @@ It's been a long time since firmware V1.16.12 was released in 2025. Many are say
 This is what they are saying on the Seeed Studio Forum: \
 https://forum.seeedstudio.com/t/mr60bha2-is-firmware-development-still-active-serious-bugs-remain-in-v1-6-12/295780/3
 
-The last post on the MR60BHA2 Wiki regarding the next firmware release was Nov 5 2025, "Thank you for your feedback and support! We’ll keep working to make it better in future updates." But there has been no "future update" yet.
+The last post on the MR60BHA2 Wiki regarding the next firmware release was made on Nov 5 2025, "Thank you for your feedback and support! We’ll keep working to make it better in future updates." But there has been no "future update" yet.
 
 The mmWave board used by Seeed Studio is actually an _Andar ADTM6101PJDM41P02 Single-chip 1-patch evaluation board_. I suspect the firmware for this board is developed by Andar, which means Seeed Studio is not able to release a firmware update themselves. Are they are enslaved to Andar? Andar is very cagey about its proprietary algorithms - they would not let me have the documentation about their ADT6101P chip.
 
@@ -95,7 +95,6 @@ public:
     struct TargetData {
         float x;        // metres
         float y;        // metres
-        //float z;      // metres, z is not implemented
         long dopIdx;    // index (doppler index)
         long clusterId; // identifies the target (person) being tracked
     };
