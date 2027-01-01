@@ -3,10 +3,11 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Arduino-style class for Seeed Studio MR60BHA2 60GHz mmWave Sensor Kit
 // Andar ADTM6101PJDM41P02, with Hi-Link HLK-LD6002 and ADT6101P
-// Copyright (C) https://muman.ch + https://github/mumanchu, 2026.12.31
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2027.01.01
 // If you re-use this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
-// Full details on github, https://github.com/mumanchu/MR60BHA2mmWave
+// Full details are on github:
+// https://github.com/mumanchu/MR60BHA2mmWave
 /*
 HLK-LD6002 Data Sheet
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
@@ -47,7 +48,6 @@ public:
 	struct TargetData {
 		float x;		// metres
 		float y;		// metres
-		//float z;		// metres, z is not implemented
 		long dopIdx;	// index (doppler index)
 		long clusterId;	// identifies the target (person) being tracked
 	};
@@ -74,7 +74,8 @@ public:
 		TargetData pointCloudData[MR60BHA2_MAXTARGETS];
 	
 		// Report Phase Measurement Result 0x0A13
-		//TODO what do these mean?
+		// the isolated phase shift (in radians) of the reflected radar
+		// waves from the micromotions of breathing and heart beat
 		bool gotPhaseMeasurements;
 		float totalPhase;
 		float breathPhase;
@@ -123,9 +124,11 @@ public:
 	bool requestFirmwareStatus();
 
 protected:
-	Stream* stream;
+	// override this to process messages yourself
+	virtual bool processMessage();
 
-	// For receiveMessage()
+	// For processByte()
+	Stream* stream;
 	uint rxIndex;
 	byte rxMsg[64];
 	uint rxChecksum;
@@ -135,7 +138,6 @@ protected:
 	uint lastFrameId;
 
 	bool processByte(byte b);
-	bool processMessage();
 	bool getTargetData(TargetData* targetData, uint count);
 	byte checksum(const byte* data, int len);
 };
@@ -357,10 +359,9 @@ bool MR60BHA2mmWave::getTargetData(TargetData* targetData, uint count)
 		TargetData* pt = targetData + i;
 		pt->x = *(float*)pd;
 		pt->y = *(float*)(pd + 4);
-		// note: z is not implemented
 		pt->dopIdx = *(long*)(pd + 8);
 		pt->clusterId = *(long*)(pd + 12);
-		pd += 20;
+		pd += 16;
 	}
 	return true;
 }
@@ -370,7 +371,6 @@ bool MR60BHA2mmWave::sendMessage(int type, const byte* data, int len)
 {
 	#ifdef DEBUG
 	SERIAL_MONITOR.printf("\n\r>>> %04X\n\r", type);
-	SERIAL_MONITOR.flush();
 	#endif
 	
 	// frame counter increments for each message, rolls over at 0xFFFF
@@ -392,6 +392,14 @@ bool MR60BHA2mmWave::sendMessage(int type, const byte* data, int len)
 		stream->write(dataCsum);
 	}
 	++fctr;
+
+SERIAL_MONITOR.println();
+for (int i = 0; i < 8; ++i) {
+	SERIAL_MONITOR.printf("%02X ", header[i]);
+}
+SERIAL_MONITOR.println();
+
+
 	return true;
 }
 
