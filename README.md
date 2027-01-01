@@ -1,15 +1,15 @@
-# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
+﻿# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
 
 _** WORK IN PROGRESS ** \
 Subject to change without noticing_
 
 <br/>
 
-The Seeed Studio MR60BHA2 is a boxed sensor module containing a Hi-Link HLK-LD6002 60GHz mmWave sensor with an Andar ADT6101P co-processor, a WS2812 RGB LED, a BH1750 ambient light sensor (I2C) and a nice Seeed Studio XIAO ESP32-C6 microcontroller. The ADTM6101PJDM41P02 mmWave board is made by Andar.
+The Seeed Studio MR60BHA2 is a boxed sensor module containing an Andar ADTM6101PJDM41P02 mmWave board (a Hi-Link HLK-LD6002 60GHz mmWave sensor with an Andar ADT6101P co-processor), a WS2812 RGB LED, a BH1750 ambient light sensor (I2C) and a nice Seeed Studio XIAO ESP32-C6 microcontroller.
 
 <img height="300" alt="Seeed Studio MR60BHA2" src="https://github.com/mumanchu/mumanchu/blob/main/assets/mr60bha2/mr60bha2-small.jpg" />
 
-This is an alternative library to the official Seeed mmWave Library. It contains a class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
+This is an alternative library to the official 'Seeed mmWave Library'. It contains a _mumanchu_ class for the BH1750 ambient light sensor, and uses the ESP32's built-in _Remote Control Transmitter_ (RMT) for the RGB LED.
 
 The code runs on the XIAO ESP32-C6. It processes the serial messages from the ADT6101P, reads the BH1750 and controls the RGB LED.
 
@@ -19,7 +19,7 @@ https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 The example sketch outputs Serial Monitor messages via the XIAO board's USB-C CDC serial port. You will need to open the sensor's box to access the XIAO's USB-C connector. 
 
 > [!NOTE]
-> The USB-C connector you can see when the box is closed is only for suppling the 5V power for the module. It cannot be used for serial communications :-(
+> The USB-C connector you can see when the box is closed is _only_ for suppling the 5V power for the module. It cannot be used for serial communications :-(
 
 WiFi and Bluetooth communications ~~will be~~ may be added soon.
 
@@ -30,11 +30,11 @@ My board contained the latest Seeed Studio firwmare version, 1.6.12. So I did no
 
 ### Number of Targets
 
-The MR60BHA2 can simultaneously track up to 3 targets within a 6-meter range. 
+The MR60BHA2 can simultaneously track up to 3 targets within a 6 metre range. 
 
 * When the radar detects reflections (point clouds) and groups them into up to three individual targets, it assigns each group a `clusterId`. This ID remains the same across consecutive data frames (in target report frames like 0x0A04) so your code can follow the same person as they move around the room.
-* Target Position and Presence (up to 3 people): Starting with firmware v1.6.4, the sensor reports X/Y coordinates, speed and presence for up to 3 individuals up to 6 meters away.
-* Vital Signs (1 person only): Heart rate and breathing detection only work within 1.5 meters and are designed for a single stationary person. The sensor cannot separate vital signs for multiple people, it outputs one global reading for whoever is closest. It will not work if the bed contains two or more people.
+* Target Position and Presence (up to 3 people): The sensor reports X/Y coordinates, speed and presence for up to 3 individuals up to 6 metres away.
+* Vital Signs (1 person only): Heart rate and breathing detection only works within 1.5 metres, for a single stationary person. The sensor cannot separate vital signs for multiple people, it outputs one global reading for whoever is closest. It will not work if the bed contains two or more people.
 
 ### Grove Connector
 
@@ -55,11 +55,27 @@ Pins 3 and 4 are for powering the peripheral, VCC 5V and GND.
 > **Grove connector VCC pin 3 is connected to 5V. Do NOT use it for 3.3V devices!**
 
 
+## Firmware Update?
+
+It's been a long time since firmware V1.16.12 was released (2025). Many are saying this version still has nasty problems with the breathing and heart rate monitoring algorithms. These algorithms are not open source.
+
+This is what they are saying on the Seeed Studio Forum: \
+https://forum.seeedstudio.com/t/mr60bha2-is-firmware-development-still-active-serious-bugs-remain-in-v1-6-12/295780/3
+
+The last post on the MR60BHA2 Wiki regarding the next firmware release was Nov 5 2025, "Thank you for your feedback and support! We’ll keep working to make it better in future updates." But there has been no "future update" yet.
+
+The mmWave board used by Seeed Studio is actually an _Andar ADTM6101PJDM41P02 Single-chip 1-patch evaluation board_. I suspect the firmware for this board is developed by Andar, which means Seeed Studio is not able to release a firmware update themselves. Are they are enslaved to Andar? Andar is very cagey about its proprietary algorithms - they would not let me have the documentation about their ADT6101P chip.
+
+Andar may be more helpful if you want to use their module in a large scale commercial product. If not, they are not interested. Maybe even Seeed Studio does not sell enough of them to be of interest to Andar.
+
+Seeed Studio does say, "We currently offer tailored development services exclusively to customers with bulk purchasing requirements for specific feature needs. If your research project involves a volume procurement plan, we'd be happy to discuss your specific requirements." Is it Andar (not Seeed Studio) that offers these "tailored development services"?
+
+
 ## Class Reference
 
 Below is an overview of the `MR60BHA2mmWave` class properties and methods. See the comments in the [source code](./src/MR60BHA2mmWave.h) for full details of the methods.
 
-As usual, the C++ code is in a single include file (.h). If you need to access the class from more than one source file, separate it into `.h` and `.cpp` files.
+As usual, the C++ code is in a single include file, `MR60BHA2mmWave.h`. If you need to access the class from more than one source file, separate this file into `.h` and `.cpp` files.
 
 The Arduino architecture means you don't have to `#include` all the C++ include files like `stdlib.h`, `stream.h` etc. But you may have to include these if you are using the class in a different environment.
 
@@ -88,7 +104,7 @@ public:
         ulong lastMsgTimestamp;
         // Frame sequence number of last message received
         uint lastFrameId;
-        // Number of lost frames, from frame count
+        // Number of lost frames, from message frame counts
         ulong lostFrameCounter;
 
         // Target Object Data 0x0A04
@@ -102,7 +118,8 @@ public:
         TargetData pointCloudData[MR60BHA2_MAXTARGETS];
     
         // Report Phase Measurement Result 0x0A13
-        //TODO what do these mean?
+        // the isolated phase shift (in radians) of the reflected radar
+        // waves from the micromotions of breathing and heart beat
         bool gotPhaseMeasurements;
         float totalPhase;
         float breathPhase;
@@ -149,10 +166,14 @@ public:
     bool receiveMessage();
     bool sendMessage(int type, const byte* data, int len);
     bool requestFirmwareStatus();
+
+protected:
+    // override this to process messages yourself
+    virtual bool processMessage();
 };
 ```
 
-There's a separate class for the I2C light sensor...
+There's a separate class for the BH1750 I2C light sensor...
 
 ```cpp
 class BH1750LightSensor
@@ -184,7 +205,7 @@ public:
 
 ## Example Sketch
 
-The example sketch outputs logging data via the XIAO's USB CDC serial port `Serial`, so you will need to open the sensor box to access the XIAO's USB-C connector. It's easy to open without a tool, just pull the two halves apart by hand.
+The example sketch outputs logging data via the XIAO's USB CDC serial port `Serial`, so you must open the sensor box to access the XIAO's USB-C connector. The box easy to open without a tool, put a finger nail in the gap and (gently) pull the two halves apart by hand.
 
 The mmWave board uses `Serial0`.
 
@@ -194,24 +215,26 @@ The mmWave board is polled as fast as possible with `mmWave.receiveMessage()`. T
 
 `processmmWaveProperties()` is called whenever a new message is received. This contains your custom code to process changed property values according to your application.
 
-The sensor board sends messages very fast and it easy to miss them. The `properties.lostFrames` value can be used to check for lost messages. If this count increments, it means that `receiveMessage()` is not being called fast enough or that another `loop()` process is taking too long. 
+The sensor board sends messages very fast (maybe _too fast_) and it easy to miss them. The `properties.lostFrames` value can be used to check for lost messages. If this count increments, it means that `receiveMessage()` is not being called fast enough, another `loop()` process is taking too long, or communications errors have occurred (checksum, parity errors, etc).
 
-In critical applications, the `properties.lastMsgTimestamp` value can be used to check that the sensor board is still sending messages. 
+In critical applications, the `properties.lastMsgTimestamp` value could be used to check that the sensor board is still sending messages. 
 
 <!-- ### Handling property changes -->
 
 
 ## GUI Visualization Application for Windows
 
-A Windows application can be downloaded from the Seeed Stdio Wiki (MR60BHA2 GUI Software: Seeed_Studio_mmWave_Sensor_MR60BHA2_GUI.zip) for visualizing mmWave data. This uses a "pass through" (gateway) program in the XIAO. The gateway receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application implements the Tiny Frame protocol, and thinks it is talking directly to the Andar sensor board.
+A Windows application can be downloaded from the Seeed Stdio Wiki (MR60BHA2 GUI Software: Seeed_Studio_mmWave_Sensor_MR60BHA2_GUI.zip) for visualizing mmWave data. 
 
-This looks like the same GUI application that's described in the HLK-LD6002 User Manual, showing the "Seeed Studio" logo instead of "Hi-Link". 
+It uses a "pass through" gateway program in the XIAO. The gateway receives characters from the Windows application and sends them to the ADT6161P co-processor, and receives characters from the ADT6161P and sends them to the Windows application. The Windows application implements the Tiny Frame protocol, and thinks it is talking directly to the Andar sensor board.
+
+This seems to be the same GUI application that's described in the HLK-LD6002 User Manual, but showing the "Seeed Studio" logo instead of "Hi-Link". 
 
 <img height="300" alt="MR60BHA2 App" src="https://github.com/mumanchu/mumanchu/blob/main/assets/mr60bha2/mr60bha2-app.png" />
 
 The application is mysteriously called `new-gui-clean.exe`. (As usual, it is not signed and has no author or company details in the Properties.)
 
-Before running the GUI application, load this enormous gateway sketch into the XIAO.
+Before running the GUI application, load this enormous gateway sketch into the XIAO...
 
 ```cpp
 void setup() 
@@ -234,7 +257,7 @@ void loop()
 
 When the Andar ADTM6101PJDM41P02 module starts up, or the Seeed Studio board's RST button is pressed, the ADT6101P sends some ASCII text. 
 
-This data is ignored by the library, but it's interesting...
+This is ignored by the library, but it's interesting...
 
 ```
 *********************************************************
@@ -269,7 +292,7 @@ _<what about the disadvantages? - ed>_
 ## References
 
 **HLK-LD6002 Tiny Frame Protocol V1.3 2025-06-07** \
-Reproduced here in case Hi-Link moves (or removes) the document. \
+Reproduced here in case Hi-Link moves (or removes) the documents. \
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
 
 **HLK-LD6002 User Manual V1.1** \
@@ -294,6 +317,7 @@ https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
 
 **Andar ADTM6101PJDM41P02 Board** \
 https://www.andartechs.com/en-us/products/adtm6101pjdm41p02
+https://www.andartechs.com/en-us/applications/adtm6101pjdm41p02-respiration-heart-rate-monitoring
 
 **MR60BHA2 Radar Console** \
 For advanced analysis, check out these browser-based packages \
