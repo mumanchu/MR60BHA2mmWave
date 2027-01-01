@@ -6,7 +6,7 @@
 // Copyright (C) https://muman.ch + https://github/mumanchu, 2026.12.31
 // If you re-use this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
-// Full details on github, https://github/mumanchu/MR60BHA2mmWave
+// Full details on github, https://github.com/mumanchu/MR60BHA2mmWave
 /*
 HLK-LD6002 Data Sheet
 https://muman.ch/pub/HLK-LD6002-Communication-Protocol-V1.3.pdf
