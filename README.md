@@ -1,4 +1,4 @@
-﻿# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit (HLK-LD6002)
+﻿# Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit
 
 _** WORK IN PROGRESS ** \
 Subject to change without noticing_
