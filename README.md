@@ -66,7 +66,7 @@ https://forum.seeedstudio.com/t/mr60bha2-is-firmware-development-still-active-se
 
 The last post on the MR60BHA2 Wiki regarding the next firmware release was made on Nov 5 2025, "Thank you for your feedback and support! We’ll keep working to make it better in future updates." But there has been no "future update" yet.
 
-The mmWave board used by Seeed Studio is actually an _Andar ADTM6101PJDM41P02 Single-chip 1-patch evaluation board_. I suspect the firmware for this board is developed by Andar, which means Seeed Studio is not able to release a firmware update themselves. Are they are enslaved to Andar? Andar is very cagey about its proprietary algorithms - they would not let me have the documentation about their ADT6101P chip.
+The mmWave board used by Seeed Studio is actually an _Andar ADTM6101PJDM41P02 Single-chip 1-patch evaluation board_ (see links in References below). I suspect the firmware for this board is developed by Andar, which means Seeed Studio is not able to release a firmware update themselves. Are they are enslaved to Andar? Andar is very cagey about its proprietary algorithms - they would not let me have the documentation about their ADT6101P chip.
 
 Andar may be more helpful if you want to use their module in a large scale commercial product. If not, they are not interested. Maybe even Seeed Studio does not sell enough of them to be of interest to Andar.
 
@@ -93,10 +93,10 @@ public:
 
     // Target and point cloud data
     struct TargetData {
-        float x;        // metres
-        float y;        // metres
-        long dopIdx;    // index (doppler index)
-        long clusterId; // identifies the target (person) being tracked
+        float x;            // metres
+        float y;            // metres
+        long dopIdx;        // index (doppler index)
+        long clusterId;     // identifies the target (person) being tracked
     };
     #define MR60BHA2_MAXTARGETS 3    // up to 3 targets
 
@@ -260,7 +260,7 @@ void loop()
 
 When the Andar ADTM6101PJDM41P02 module starts up, or the Seeed Studio board's RST button is pressed, the ADT6101P sends some ASCII text. 
 
-This is ignored by the library, but it's interesting...
+This is ignored by the library, but it's interesting. The last line implies that the firmware was written by Andar.
 
 ```
 *********************************************************
