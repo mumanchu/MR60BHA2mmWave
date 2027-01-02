@@ -332,6 +332,7 @@ https://github.com/akkauppi/mr60bha2-internals
 
 | Date       | Version  | Notes      |
 |:---------- |:---------| :--------- |
+| 2027.01.02 | 0.0.1    | Correction to getTargetData() |
 | 2026.12.31 | 0.0.0    | Preliminary, testing in progress... |
 
 
