@@ -1,9 +1,10 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Example, Arduino Library for Seeed Studio MR60BHA2 60GHz mmWave Kit
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.31
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.01.02
 // If you re-use this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
-// For details see https://github.com/mumanchu/MR60BHA2mmWave
+// For details see github
+// https://github.com/mumanchu/MR60BHA2mmWave
 
 #include <Wire.h>
 
@@ -123,8 +124,9 @@ void processmmWaveProperties()
 	static MR60BHA2mmWave::MR60BHA2Properties oldp = { 0 };
 
 	// detect lost frames
-	// this means mmWave.receiveMessage() is not being called fast enough
-	// or another loop() process is taking too long
+	// this means mmWave.receiveMessage() is not being called fast enough,
+	// another loop() process is taking too long, or communications errors 
+	// have occurred (checksum, parity errors, etc).
 	if (p.lostFrameCounter && p.lostFrameCounter != oldp.lostFrameCounter) {
 		Serial.printf("lostFrameCounter = %lu\n\r", p.lostFrameCounter);
 	}
