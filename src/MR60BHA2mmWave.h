@@ -342,7 +342,7 @@ bool MR60BHA2mmWave::processMessage()
 // Get the target data from an 0x0A04 or 0x0A08 message
 bool MR60BHA2mmWave::getTargetData(TargetData* targetData, uint count)
 {
-	memset(targetData, 0, sizeof(targetData));
+	memset(targetData, 0, sizeof(TargetData) * MR60BHA2_MAXTARGETS);
 
 	if (count > MR60BHA2_MAXTARGETS) {
 		MR60BHA2_PRINTLN("invalid target count");
