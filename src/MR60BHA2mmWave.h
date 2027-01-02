@@ -3,7 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Arduino-style class for Seeed Studio MR60BHA2 60GHz mmWave Sensor Kit
 // Andar ADTM6101PJDM41P02, with Hi-Link HLK-LD6002 and ADT6101P
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2027.01.01
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2027.01.02
 // If you re-use this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
 // Full details are on github:
@@ -46,10 +46,10 @@ public:
 
 	// Target and point cloud data
 	struct TargetData {
-		float x;		// metres
-		float y;		// metres
-		long dopIdx;	// index (doppler index)
-		long clusterId;	// identifies the target (person) being tracked
+		float x;			// metres
+		float y;			// metres
+		long dopIdx;		// index (doppler index)
+		long clusterId;		// identifies the target (person) being tracked
 	};
 	#define MR60BHA2_MAXTARGETS 3	// up to 3 targets
 
@@ -59,7 +59,7 @@ public:
 		// Microsecond timestamp of last message received
 		ulong lastMsgTimestamp;
 		// Frame sequence number of last message received
-		uint lastFrameId;
+		ulong lastFrameId;
 		// Number of lost frames, from message frame counts
 		ulong lostFrameCounter;
 
@@ -353,7 +353,7 @@ bool MR60BHA2mmWave::getTargetData(TargetData* targetData, uint count)
 		MR60BHA2_PRINTLN("invalid target data length");
 		return false;
 	}
-	byte* pd = rxMsg + 8 + 4;
+	byte* pd = rxMsg + 8 + 4;	// skip header and target_num
 
 	for (int i = 0; i < count; ++i) {
 		TargetData* pt = targetData + i;
@@ -362,6 +362,12 @@ bool MR60BHA2mmWave::getTargetData(TargetData* targetData, uint count)
 		pt->dopIdx = *(long*)(pd + 8);
 		pt->clusterId = *(long*)(pd + 12);
 		pd += 16;
+
+		char buf[128];
+		sprintf(buf, "[%i] x=%f y=%f dopIdx=%i clusetrId=%i", 
+			i, pt->x, pt->y, pt->dopIdx, pt->clusterId);
+		MR60BHA2_PRINTLN(buf);
+
 	}
 	return true;
 }
@@ -369,12 +375,8 @@ bool MR60BHA2mmWave::getTargetData(TargetData* targetData, uint count)
 // Construct the header and send a message to the sensor
 bool MR60BHA2mmWave::sendMessage(int type, const byte* data, int len)
 {
-	#ifdef DEBUG
-	SERIAL_MONITOR.printf("\n\r>>> %04X\n\r", type);
-	#endif
-	
 	// frame counter increments for each message, rolls over at 0xFFFF
-	static unsigned short fctr = 0x0000;
+	static ushort fctr = 0x0000;
 
 	byte header[8] = {
 		0x01,
@@ -392,14 +394,6 @@ bool MR60BHA2mmWave::sendMessage(int type, const byte* data, int len)
 		stream->write(dataCsum);
 	}
 	++fctr;
-
-SERIAL_MONITOR.println();
-for (int i = 0; i < 8; ++i) {
-	SERIAL_MONITOR.printf("%02X ", header[i]);
-}
-SERIAL_MONITOR.println();
-
-
 	return true;
 }
 
